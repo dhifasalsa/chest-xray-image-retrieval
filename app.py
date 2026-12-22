@@ -1,3 +1,4 @@
+
 import streamlit as st
 import tensorflow as tf
 import numpy as np
@@ -10,7 +11,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 # =====================================================
-# PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION
 # =====================================================
 
 st.set_page_config(
@@ -22,7 +23,7 @@ st.set_page_config(
 
 
 # =====================================================
-# CONFIGURATION
+# 2. CONFIGURATION
 # =====================================================
 
 HF_REPO = "dhifasalsa/chest-xray-retrieval-gallery"
@@ -41,7 +42,7 @@ EMBEDDING_FILES = {
 
 MODEL_DESCRIPTIONS = {
     "CNN": "Custom Convolutional Neural Network",
-    "MobileNetV2": "Lightweight CNN architecture",
+    "MobileNetV2": "Lightweight CNN Architecture",
     "DenseNet121": "Dense Convolutional Network"
 }
 
@@ -51,125 +52,149 @@ TOTAL_PNEUMONIA = 3876
 
 
 # =====================================================
-# CUSTOM CSS
+# 3. MEDICAL HOSPITAL THEME
 # =====================================================
 
 st.markdown("""
 <style>
 
+/* GENERAL */
 .stApp {
-    background-color: #F5F8FC;
+    background-color: #EAF1F6;
+    color: #173B57;
 }
 
 .block-container {
+    max-width: 1400px;
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 1400px;
 }
 
-header[data-testid="stHeader"] {
-    background: transparent;
+/* TEXT */
+h1, h2, h3, h4 {
+    color: #173B57 !important;
+}
+
+p, label, li {
+    color: #34495E;
 }
 
 .main-title {
     font-size: 34px;
     font-weight: 800;
-    color: #15324B;
+    color: #173B57 !important;
     margin-bottom: 5px;
 }
 
 .subtitle {
-    color: #64748B;
+    color: #527086 !important;
     font-size: 15px;
     margin-bottom: 25px;
 }
 
 .section-title {
-    color: #15324B;
+    color: #173B57 !important;
     font-size: 22px;
     font-weight: 750;
     margin-top: 15px;
     margin-bottom: 12px;
 }
 
+/* SIDEBAR */
+[data-testid="stSidebar"] {
+    background-color: #DCE8F0;
+}
+
+[data-testid="stSidebar"] * {
+    color: #173B57;
+}
+
+/* METRIC CARDS */
 .metric-card {
-    background: white;
-    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    border: 1px solid #D5E1E9;
     border-radius: 14px;
     padding: 20px;
     min-height: 120px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-shadow: 0 2px 8px rgba(23, 59, 87, 0.05);
 }
 
 .metric-label {
     font-size: 13px;
-    color: #64748B;
+    color: #60788B !important;
     margin-bottom: 8px;
 }
 
 .metric-value {
     font-size: 27px;
     font-weight: 800;
-    color: #15324B;
+    color: #176B87 !important;
 }
 
 .metric-note {
     font-size: 12px;
-    color: #0F766E;
+    color: #368477 !important;
     margin-top: 5px;
 }
 
-.upload-card {
-    background: white;
-    border: 1px solid #E2E8F0;
-    border-radius: 16px;
-    padding: 22px;
-}
-
-.result-card {
-    background: white;
-    border: 1px solid #E2E8F0;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-}
-
-.result-title {
-    color: #15324B;
-    font-size: 16px;
-    font-weight: 750;
-}
-
-.result-label {
-    color: #64748B;
+/* DISCLAIMER */
+.disclaimer {
+    background: #FFF8E8;
+    border: 1px solid #EBD9A8;
+    border-left: 4px solid #C99B38;
+    border-radius: 7px;
+    padding: 13px 16px;
+    color: #72551A !important;
     font-size: 13px;
 }
 
+/* BUTTON */
 div.stButton > button {
-    background-color: #0F766E;
-    color: white;
+    background-color: #176B87;
+    color: #FFFFFF !important;
     border: none;
     border-radius: 9px;
-    padding: 0.55rem 1.2rem;
+    padding: 0.65rem 1.2rem;
     font-weight: 650;
 }
 
 div.stButton > button:hover {
-    background-color: #115E59;
-    color: white;
+    background-color: #12546D;
+    color: #FFFFFF !important;
 }
 
-[data-testid="stSidebar"] {
-    background-color: #EDF3F8;
+/* INPUT */
+.stSelectbox label,
+.stFileUploader label {
+    color: #173B57 !important;
+    font-weight: 600;
 }
 
-.disclaimer {
-    background: #FFF8E7;
-    border-left: 4px solid #D9A441;
-    border-radius: 7px;
-    padding: 13px 16px;
-    color: #72551A;
-    font-size: 13px;
+[data-baseweb="select"] > div {
+    background-color: #FFFFFF;
+    color: #173B57;
+    border-color: #B9CAD7;
+}
+
+[data-testid="stFileUploader"] {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+}
+
+/* RESULT */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border-radius: 10px;
+}
+
+/* PROGRESS */
+.stProgress > div > div > div {
+    background-color: #238A88;
+}
+
+/* DIVIDER */
+hr {
+    border-color: #D5E1E9;
 }
 
 </style>
@@ -177,7 +202,7 @@ div.stButton > button:hover {
 
 
 # =====================================================
-# LOAD MODEL
+# 4. LOAD MODEL
 # =====================================================
 
 @st.cache_resource
@@ -189,16 +214,14 @@ def load_model(model_name):
         repo_type="dataset"
     )
 
-    model = tf.keras.models.load_model(
+    return tf.keras.models.load_model(
         model_path,
         compile=False
     )
 
-    return model
-
 
 # =====================================================
-# LOAD EMBEDDINGS
+# 5. LOAD GALLERY EMBEDDINGS
 # =====================================================
 
 @st.cache_resource
@@ -216,7 +239,7 @@ def load_embeddings(model_name):
 
 
 # =====================================================
-# LOAD GALLERY INDEX
+# 6. LOAD GALLERY INDEX
 # =====================================================
 
 @st.cache_data
@@ -232,7 +255,7 @@ def load_gallery_index():
 
 
 # =====================================================
-# LOAD GALLERY IMAGE
+# 7. LOAD GALLERY IMAGE
 # =====================================================
 
 @st.cache_data
@@ -251,7 +274,7 @@ def load_gallery_image(label, filename):
 
 
 # =====================================================
-# IMAGE PREPROCESSING
+# 8. QUERY IMAGE PREPROCESSING
 # =====================================================
 
 def preprocess_image(image, model_name):
@@ -289,7 +312,7 @@ def preprocess_image(image, model_name):
 
 
 # =====================================================
-# FEATURE EXTRACTION
+# 9. FEATURE EXTRACTION
 # =====================================================
 
 def extract_feature(image, model_name):
@@ -310,7 +333,7 @@ def extract_feature(image, model_name):
 
 
 # =====================================================
-# RETRIEVAL FUNCTION
+# 10. RETRIEVAL PROCESS
 # =====================================================
 
 def perform_retrieval(
@@ -327,7 +350,7 @@ def perform_retrieval(
         model_name
     )
 
-    # Load gallery embeddings
+    # Load gallery embedding
     gallery_embeddings = load_embeddings(
         model_name
     )
@@ -338,21 +361,20 @@ def perform_retrieval(
     # Verify gallery alignment
     if len(gallery_embeddings) != len(gallery_index):
         raise ValueError(
-            "Jumlah embedding tidak sesuai dengan gallery index."
+            "Gallery embedding and index size do not match."
         )
 
-    # Calculate cosine similarity
+    # Cosine similarity
     similarities = cosine_similarity(
         query_embedding,
         gallery_embeddings
     )[0]
 
-    # Get highest similarity
+    # Sort similarity scores
     top_indices = np.argsort(
         similarities
     )[::-1][:top_k]
 
-    # Calculate retrieval time
     elapsed_time = time.perf_counter() - start_time
 
     results = []
@@ -375,14 +397,14 @@ def perform_retrieval(
 
 
 # =====================================================
-# SIDEBAR
+# 11. SIDEBAR
 # =====================================================
 
 with st.sidebar:
 
-    st.markdown("## 🩻 X-Ray Retrieval")
+    st.markdown("## 🏥 Medical Imaging")
 
-    st.caption("Medical Image Search System")
+    st.caption("Chest X-Ray Retrieval System")
 
     st.divider()
 
@@ -398,71 +420,58 @@ with st.sidebar:
     )
 
     top_k = st.selectbox(
-        "Number of Retrieval Results",
+        "Number of Results",
         [5, 10]
     )
 
-    similarity_method = st.selectbox(
-        "Similarity Method",
-        ["Cosine Similarity"]
-    )
+    st.markdown("### Similarity Method")
+
+    st.info("Cosine Similarity")
 
     st.divider()
 
-    st.markdown("### Dataset Information")
+    st.markdown("### Gallery Information")
 
-    st.metric(
-        "Total Gallery Images",
-        f"{TOTAL_GALLERY:,}"
-    )
-
-    st.metric(
-        "NORMAL Images",
-        f"{TOTAL_NORMAL:,}"
-    )
-
-    st.metric(
-        "PNEUMONIA Images",
-        f"{TOTAL_PNEUMONIA:,}"
-    )
+    st.metric("Total Images", "5,217")
+    st.metric("NORMAL", "1,341")
+    st.metric("PNEUMONIA", "3,876")
 
     st.divider()
 
     st.caption(
-        "Developed for academic research and "
-        "medical image retrieval experiments."
+        "Academic Medical Image Retrieval Research"
     )
 
 
 # =====================================================
-# MAIN HEADER
+# 12. MAIN HEADER
 # =====================================================
 
 st.markdown(
-    '<div class="main-title">Chest X-Ray Image Retrieval</div>',
+    '<div class="main-title">🏥 Chest X-Ray Image Retrieval</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
     '<div class="subtitle">'
-    'AI-powered medical image search using deep learning feature extraction'
+    'Medical Imaging Research Platform | '
+    'Deep Learning-Based Image Similarity Search'
     '</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
     '<div class="disclaimer">'
-    '⚠️ <b>Research Disclaimer:</b> This application is an academic '
-    'image retrieval experiment and is not intended for medical diagnosis.'
+    '<b>Research Notice:</b> This application is developed for '
+    'academic research and educational purposes. It is not intended '
+    'to provide medical diagnosis or replace professional radiological assessment.'
     '</div>',
     unsafe_allow_html=True
 )
 
-st.write("")
-
 
 # =====================================================
-# OVERVIEW METRICS
+# 13. SYSTEM OVERVIEW
 # =====================================================
 
 st.markdown(
@@ -510,7 +519,7 @@ with c4:
 
 
 # =====================================================
-# UPLOAD QUERY IMAGE
+# 14. UPLOAD QUERY IMAGE
 # =====================================================
 
 st.write("")
@@ -526,8 +535,7 @@ with left:
 
     uploaded_file = st.file_uploader(
         "Upload Chest X-Ray Image",
-        type=["jpg", "jpeg", "png"],
-        help="Upload a chest X-ray image in JPG, JPEG, or PNG format."
+        type=["jpg", "jpeg", "png"]
     )
 
     if uploaded_file is not None:
@@ -543,12 +551,12 @@ with left:
         )
 
         st.caption(
-            f"File name: {uploaded_file.name}"
+            f"File: {uploaded_file.name}"
         )
 
         st.caption(
-            f"Image dimensions: {query_image.size[0]} × "
-            f"{query_image.size[1]} pixels"
+            f"Dimensions: {query_image.width} × "
+            f"{query_image.height} pixels"
         )
 
 with right:
@@ -567,12 +575,12 @@ with right:
             </div>
             <hr>
             <div class="metric-label">Similarity Method</div>
-            <b>{similarity_method}</b>
+            <b>Cosine Similarity</b>
             <br><br>
             <div class="metric-label">Number of Results</div>
             <b>Top-{top_k}</b>
             <br><br>
-            <div class="metric-label">Input Image Size</div>
+            <div class="metric-label">Input Size</div>
             <b>224 × 224 pixels</b>
         </div>
         """,
@@ -581,7 +589,7 @@ with right:
 
 
 # =====================================================
-# START RETRIEVAL
+# 15. START RETRIEVAL
 # =====================================================
 
 st.write("")
@@ -589,7 +597,7 @@ st.write("")
 if uploaded_file is not None:
 
     if st.button(
-        "🔍  Search Similar Images",
+        "🔍 Search Similar Images",
         type="primary",
         use_container_width=True
     ):
@@ -597,7 +605,7 @@ if uploaded_file is not None:
         try:
 
             with st.spinner(
-                "Extracting image features and searching the gallery..."
+                "Processing image and searching the gallery..."
             ):
 
                 results, elapsed_time = perform_retrieval(
@@ -610,6 +618,7 @@ if uploaded_file is not None:
             st.session_state["retrieval_time"] = elapsed_time
             st.session_state["retrieval_model"] = model_name
             st.session_state["retrieval_top_k"] = top_k
+            st.session_state["retrieval_file"] = uploaded_file.name
 
             st.success(
                 "Image retrieval completed successfully!"
@@ -624,12 +633,12 @@ if uploaded_file is not None:
 else:
 
     st.info(
-        "Upload a chest X-ray image first to start the retrieval process."
+        "Please upload a chest X-ray image to begin retrieval."
     )
 
 
 # =====================================================
-# DISPLAY RETRIEVAL RESULTS
+# 16. DISPLAY RETRIEVAL RESULTS
 # =====================================================
 
 if "retrieval_results" in st.session_state:
@@ -649,7 +658,6 @@ if "retrieval_results" in st.session_state:
         unsafe_allow_html=True
     )
 
-    # Result summary
     m1, m2, m3 = st.columns(3)
 
     with m1:
@@ -661,7 +669,7 @@ if "retrieval_results" in st.session_state:
     with m2:
         st.metric(
             "Retrieved Images",
-            f"{len(results)}"
+            len(results)
         )
 
     with m3:
@@ -675,10 +683,9 @@ if "retrieval_results" in st.session_state:
     st.markdown("### Most Similar Images")
 
     st.caption(
-        f"Showing Top-{result_top_k} images ranked by cosine similarity."
+        f"Top-{result_top_k} results ranked by cosine similarity."
     )
 
-    # Display image cards
     for start in range(0, len(results), 5):
 
         row_results = results[start:start + 5]
@@ -704,11 +711,8 @@ if "retrieval_results" in st.session_state:
                 )
 
                 if result["label"] == "NORMAL":
-
                     st.success("NORMAL")
-
                 else:
-
                     st.warning("PNEUMONIA")
 
                 score = result["similarity"]
@@ -725,7 +729,7 @@ if "retrieval_results" in st.session_state:
                     result["filename"]
                 )
 
-    # Result table
+    # Retrieval summary table
     st.write("")
 
     st.markdown("### Retrieval Summary")
@@ -739,12 +743,10 @@ if "retrieval_results" in st.session_state:
             "Image": result["filename"],
             "Label": result["label"],
             "Cosine Similarity": round(
-                result["similarity"],
-                4
+                result["similarity"], 4
             ),
             "Similarity (%)": round(
-                result["similarity"] * 100,
-                2
+                result["similarity"] * 100, 2
             )
         })
 
@@ -758,23 +760,30 @@ if "retrieval_results" in st.session_state:
 
 
 # =====================================================
-# FOOTER
+# 17. FOOTER
 # =====================================================
 
 st.divider()
 
 st.markdown(
     """
-    <div style="text-align:center; color:#64748B; padding:15px;">
-        <b style="color:#15324B;">
-            Chest X-Ray Image Retrieval System
+    <div style="
+        text-align:center;
+        color:#60788B;
+        padding:20px;
+        background:#FFFFFF;
+        border:1px solid #D5E1E9;
+        border-radius:12px;
+    ">
+        <b style="color:#173B57; font-size:17px;">
+            🏥 Chest X-Ray Image Retrieval System
         </b>
-        <br>
-        Academic Research Project · Deep Learning · Medical Image Retrieval
+        <br><br>
+        Medical Imaging Research · Deep Learning · Image Retrieval
         <br><br>
         <small>
-            This system is designed for research and educational purposes only.
-            It does not provide medical diagnosis.
+            For academic and educational purposes only.
+            Not intended for medical diagnosis.
         </small>
     </div>
     """,
