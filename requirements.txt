@@ -1,0 +1,8 @@
+
+streamlit
+tensorflow
+numpy
+pandas
+Pillow
+huggingface_hub
+scikit-learn
