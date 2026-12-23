@@ -88,6 +88,12 @@ streamlit run app.py
 
 RADIAL dikembangkan untuk keperluan akademik dan penelitian. Hasil pencarian menunjukkan kemiripan fitur visual gambar dan bukan merupakan diagnosis medis.
 
+## Live Dashboard
+
+[Open chest-xray-retrieval Dashboard](https://chest-xray-retrieval.streamlit.app/)
+
+---
+
 ---
 
 **Author:** [dhifasalsa](https://github.com/dhifasalsa)
