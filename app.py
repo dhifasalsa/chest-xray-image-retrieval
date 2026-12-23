@@ -1,3 +1,4 @@
+
 import streamlit as st
 import tensorflow as tf
 import numpy as np
@@ -56,8 +57,6 @@ MODEL_TOTAL = 3
 st.markdown("""
 <style>
 
-/* ================= GLOBAL ================= */
-
 .stApp {
     background-color: #F8F6F5;
     color: #342D30;
@@ -86,7 +85,7 @@ p {
     padding-top: 1.5rem;
 }
 
-/* ================= SIDEBAR ================= */
+/* SIDEBAR */
 
 .sidebar-logo {
     background: linear-gradient(135deg, #761F36, #5E162A);
@@ -140,16 +139,21 @@ p {
     margin-top: 3px;
 }
 
-/* ================= HERO ================= */
+/* HERO */
 
 .hero {
-    background: linear-gradient(115deg, #5E162A 0%, #761F36 55%, #8B354D 100%);
+    background: linear-gradient(
+        115deg,
+        #5E162A 0%,
+        #761F36 55%,
+        #8B354D 100%
+    );
     border-radius: 20px;
     padding: 34px 38px;
     color: white;
-    position: relative;
-    overflow: hidden;
     min-height: 220px;
+    overflow: hidden;
+    position: relative;
 }
 
 .hero-label {
@@ -187,7 +191,7 @@ p {
     margin-top: 18px;
 }
 
-/* ================= SECTION ================= */
+/* SECTION */
 
 .section-heading {
     color: #5E162A;
@@ -203,7 +207,7 @@ p {
     margin-bottom: 17px;
 }
 
-/* ================= STATISTICS ================= */
+/* STATISTICS */
 
 .stat-card {
     background: white;
@@ -234,30 +238,7 @@ p {
     margin-top: 2px;
 }
 
-/* ================= PANELS ================= */
-
-.panel {
-    background: #FFFFFF;
-    border: 1px solid #EEE6E8;
-    border-radius: 16px;
-    padding: 20px;
-    min-height: 100%;
-}
-
-.panel-title {
-    color: #5E162A;
-    font-size: 15px;
-    font-weight: 800;
-    margin-bottom: 5px;
-}
-
-.panel-description {
-    color: #968A8E;
-    font-size: 11px;
-    margin-bottom: 15px;
-}
-
-/* ================= UPLOADER ================= */
+/* UPLOADER */
 
 [data-testid="stFileUploader"] {
     background: #FCFAFA;
@@ -278,7 +259,7 @@ p {
     border-radius: 8px;
 }
 
-/* ================= SELECTBOX ================= */
+/* SELECTBOX */
 
 .stSelectbox label {
     color: #5E162A !important;
@@ -292,7 +273,7 @@ p {
     background: white;
 }
 
-/* ================= BUTTON ================= */
+/* BUTTON */
 
 .stButton > button {
     background: #761F36;
@@ -316,58 +297,13 @@ p {
     color: white;
 }
 
-/* ================= RESULT CARDS ================= */
+/* RESULT */
 
-.result-card {
-    background: white;
-    border: 1px solid #EEE6E8;
-    border-radius: 13px;
-    padding: 10px;
-    margin-bottom: 12px;
+[data-testid="stImage"] img {
+    object-fit: contain;
 }
 
-.result-rank {
-    color: #761F36;
-    font-size: 10px;
-    font-weight: 850;
-    letter-spacing: 1px;
-    margin-bottom: 8px;
-}
-
-.result-label {
-    display: inline-block;
-    border-radius: 6px;
-    padding: 5px 8px;
-    font-size: 9px;
-    font-weight: 800;
-    margin-top: 7px;
-}
-
-.label-normal {
-    color: #28734D;
-    background: #E8F5ED;
-}
-
-.label-pneumonia {
-    color: #A65B21;
-    background: #FFF0DF;
-}
-
-.result-similarity {
-    color: #5E162A;
-    font-size: 14px;
-    font-weight: 850;
-    margin-top: 8px;
-}
-
-.result-filename {
-    color: #93878B;
-    font-size: 9px;
-    margin-top: 5px;
-    word-break: break-word;
-}
-
-/* ================= INFO ================= */
+/* INFO */
 
 .info-box {
     background: #FFF8E5;
@@ -380,7 +316,7 @@ p {
     margin-top: 18px;
 }
 
-/* ================= DATAFRAME ================= */
+/* DATAFRAME */
 
 [data-testid="stDataFrame"] {
     border: 1px solid #EEE6E8;
@@ -388,7 +324,7 @@ p {
     overflow: hidden;
 }
 
-/* ================= FOOTER ================= */
+/* FOOTER */
 
 .footer {
     border-top: 1px solid #EAE1E3;
@@ -398,12 +334,6 @@ p {
     color: #A3979B;
     font-size: 10px;
     letter-spacing: .4px;
-}
-
-/* ================= IMAGE ================= */
-
-[data-testid="stImage"] img {
-    object-fit: contain;
 }
 
 </style>
@@ -481,9 +411,7 @@ def load_gallery_image(label, filename):
         repo_type="dataset"
     )
 
-    image = Image.open(image_path).convert("RGB")
-
-    return image
+    return Image.open(image_path).convert("RGB")
 
 
 # =========================================================
@@ -536,12 +464,10 @@ def extract_feature(image, model, model_name):
         verbose=0
     )
 
-    feature = np.asarray(
+    return np.asarray(
         feature,
         dtype=np.float32
     ).reshape(1, -1)
-
-    return feature
 
 
 # =========================================================
@@ -568,6 +494,7 @@ def perform_retrieval(image, model_name, top_k):
         model_name
     )
 
+    # Only one similarity method: Cosine Similarity
     similarities = cosine_similarity(
         query_feature,
         gallery_embeddings
@@ -587,10 +514,12 @@ def perform_retrieval(image, model_name, top_k):
             row["relative_path"]
         ).replace("\\", "/").split("/")[-1]
 
+        label = str(row["label"]).upper()
+
         results.append({
             "Rank": rank,
             "Filename": filename,
-            "Label": row["label"],
+            "Label": label,
             "Similarity": float(similarities[idx])
         })
 
@@ -789,7 +718,10 @@ components.html("""
 # 13. STATISTICS
 # =========================================================
 
-st.markdown('<div style="height:12px"></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div style="height:12px"></div>',
+    unsafe_allow_html=True
+)
 
 stat1, stat2, stat3 = st.columns(3)
 
@@ -835,7 +767,7 @@ st.markdown(
 
 st.markdown(
     '<div class="section-description">'
-    'Configure your feature extractor and retrieval preferences.'
+    'Choose the feature extractor and the number of similar images to retrieve.'
     '</div>',
     unsafe_allow_html=True
 )
@@ -848,6 +780,7 @@ with st.container(border=True):
     )
 
     with settings_col1:
+
         selected_model = st.selectbox(
             "Feature Extractor",
             ["CNN", "MobileNetV2", "DenseNet121"],
@@ -856,6 +789,7 @@ with st.container(border=True):
         )
 
     with settings_col2:
+
         top_k = st.selectbox(
             "Number of Results",
             [5, 10],
@@ -864,18 +798,21 @@ with st.container(border=True):
         )
 
     with settings_col3:
+
         st.markdown(
             "<div style='height:27px'></div>",
             unsafe_allow_html=True
         )
+
         st.markdown("**Similarity Method**")
+
         st.info("Cosine Similarity", icon="🔎")
 
     st.divider()
 
     st.markdown(
-        f"**Current Configuration:** `{selected_model}` · "
-        f"`Top-{top_k}` Results · `Cosine Similarity`"
+        f"**Current Configuration:** {selected_model} · "
+        f"Top-{top_k} Results · Cosine Similarity"
     )
 
 
@@ -890,7 +827,7 @@ st.markdown(
 
 st.markdown(
     '<div class="section-description">'
-    'Upload a chest X-ray image to find visually similar images.'
+    'Upload a chest X-ray image as the query image for retrieval.'
     '</div>',
     unsafe_allow_html=True
 )
@@ -908,7 +845,10 @@ with upload_col:
     with st.container(border=True):
 
         st.markdown("**Upload Image**")
-        st.caption("Select a JPG, JPEG, or PNG image.")
+
+        st.caption(
+            "Select an X-ray image from your device."
+        )
 
         uploaded_file = st.file_uploader(
             "Choose an image",
@@ -918,7 +858,9 @@ with upload_col:
         )
 
         if uploaded_file is not None:
+
             try:
+
                 uploaded_image = Image.open(
                     BytesIO(uploaded_file.getvalue())
                 ).convert("RGB")
@@ -926,7 +868,11 @@ with upload_col:
                 st.success("Image uploaded successfully.")
 
             except Exception:
-                st.error("The uploaded file could not be opened.")
+
+                st.error(
+                    "The uploaded file could not be opened."
+                )
+
                 uploaded_image = None
 
 
@@ -935,11 +881,15 @@ with preview_col:
     with st.container(border=True):
 
         st.markdown("**Image Preview**")
-        st.caption("Preview of your selected X-ray image.")
+
+        st.caption(
+            "Preview of the selected chest X-ray image."
+        )
 
         if uploaded_image is not None:
 
             preview_image = uploaded_image.copy()
+
             preview_image.thumbnail((320, 320))
 
             image_left, image_center, image_right = st.columns(
@@ -947,6 +897,7 @@ with preview_col:
             )
 
             with image_center:
+
                 st.image(
                     preview_image,
                     caption=uploaded_file.name,
@@ -954,46 +905,44 @@ with preview_col:
                 )
 
         else:
-            st.markdown(
-                """
-                <div style="
-                    background:#FCFAFA;
-                    border:1px dashed #D9BEC6;
-                    border-radius:10px;
-                    min-height:150px;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    text-align:center;
-                    padding:20px;
-                ">
-                    <div>
-                        <div style="
-                            color:#761F36;
-                            font-size:13px;
-                            font-weight:700;
-                        ">
-                            No image selected
-                        </div>
-                        <div style="
-                            color:#A3979B;
-                            font-size:11px;
-                            margin-top:6px;
-                        ">
-                            Uploaded image preview will appear here.
-                        </div>
+
+            st.markdown("""
+            <div style="
+                background:#FCFAFA;
+                border:1px dashed #D9BEC6;
+                border-radius:10px;
+                min-height:150px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                text-align:center;
+                padding:20px;">
+                <div>
+                    <div style="
+                        color:#761F36;
+                        font-size:13px;
+                        font-weight:700;">
+                        No image selected
+                    </div>
+                    <div style="
+                        color:#A3979B;
+                        font-size:11px;
+                        margin-top:6px;">
+                        Uploaded image preview will appear here.
                     </div>
                 </div>
-                """,
-                unsafe_allow_html=True
-            )
+            </div>
+            """, unsafe_allow_html=True)
 
 
 # =========================================================
 # 16. FIND SIMILARITY BUTTON
 # =========================================================
 
-st.markdown('<div style="height:12px"></div>', unsafe_allow_html=True)
+st.markdown(
+    '<div style="height:12px"></div>',
+    unsafe_allow_html=True
+)
 
 run_button = st.button(
     "⌕   Find Similar X-Ray Images",
@@ -1003,10 +952,10 @@ run_button = st.button(
 )
 
 if uploaded_image is None:
+
     st.caption(
         "Upload an X-ray image first to start the retrieval process."
     )
-
 
 
 # =========================================================
@@ -1140,7 +1089,8 @@ if (
         unsafe_allow_html=True
     )
 
-    # Display results in rows of five cards.
+    # RESULT CARDS: FIVE IMAGES PER ROW
+
     for row_start in range(0, len(results), 5):
 
         row_results = results[row_start:row_start + 5]
@@ -1154,55 +1104,59 @@ if (
                 label = str(result["Label"]).upper()
                 filename = str(result["Filename"])
 
-                try:
+                with st.container(border=True):
 
-                    gallery_image = load_gallery_image(
-                        label,
-                        filename
+                    st.caption(
+                        f"RESULT #{result['Rank']}"
                     )
 
-                    st.image(
-                        gallery_image,
-                        use_container_width=True
+                    try:
+
+                        gallery_image = load_gallery_image(
+                            label,
+                            filename
+                        )
+
+                        st.image(
+                            gallery_image,
+                            use_container_width=True
+                        )
+
+                    except Exception:
+
+                        st.warning(
+                            "Image preview unavailable."
+                        )
+
+                    # CLASS LABEL
+
+                    if label == "NORMAL":
+
+                        st.success("NORMAL")
+
+                    elif label == "PNEUMONIA":
+
+                        st.warning("PNEUMONIA")
+
+                    else:
+
+                        st.info(label)
+
+                    # SIMILARITY SCORE
+
+                    st.markdown(
+                        f"**Similarity: {result['Similarity'] * 100:.2f}%**"
                     )
 
-                except Exception:
+                    # IMAGE FILENAME
 
-                    st.warning(
-                        "Image preview unavailable."
-                    )
+                    st.caption(filename)
 
-                if label == "NORMAL":
 
-                    label_class = "label-normal"
+    # =====================================================
+    # RETRIEVAL SUMMARY
+    # =====================================================
 
-                else:
-
-                    label_class = "label-pneumonia"
-
-                st.markdown(f"""
-                <div class="result-card">
-
-                    <div class="result-rank">
-                        RESULT #{result["Rank"]}
-                    </div>
-
-                    <span class="result-label {label_class}">
-                        {html.escape(label)}
-                    </span>
-
-                    <div class="result-similarity">
-                        {result["Similarity"] * 100:.2f}%
-                    </div>
-
-                    <div class="result-filename">
-                        {html.escape(filename)}
-                    </div>
-
-                </div>
-                """, unsafe_allow_html=True)
-
-    # Results table
     st.markdown(
         '<div class="section-heading">Retrieval Summary</div>',
         unsafe_allow_html=True
@@ -1226,7 +1180,11 @@ if (
         hide_index=True
     )
 
-    # CSV download
+
+    # =====================================================
+    # CSV DOWNLOAD
+    # =====================================================
+
     csv_data = results_df.to_csv(
         index=False
     ).encode("utf-8")
@@ -1238,6 +1196,11 @@ if (
         mime="text/csv",
         use_container_width=True
     )
+
+
+    # =====================================================
+    # DISCLAIMER
+    # =====================================================
 
     st.markdown("""
     <div class="info-box">
