@@ -58,24 +58,43 @@ MODEL_TOTAL = 3
 st.markdown("""
 <style>
 
-/* GLOBAL */
+/* =========================================
+   COLOR SYSTEM
+========================================= */
 
 :root {
     --maroon: #761F36;
     --maroon-dark: #5E162A;
     --maroon-light: #F5E9ED;
+    --maroon-border: #E8D4DB;
+
     --yellow: #F2C94C;
     --yellow-light: #FFF7DC;
-    --page: #F8F6F5;
+
+    --page: #F7F6F5;
     --white: #FFFFFF;
-    --text: #29252A;
-    --muted: #777078;
+
+    --text: #30272B;
+    --muted: #81767B;
+    --border: #EAE4E5;
+
+    --green: #23845A;
+    --orange: #B76B27;
 }
+
+
+/* =========================================
+   GLOBAL
+========================================= */
 
 html, body, [data-testid="stAppViewContainer"] {
     background: var(--page);
     color: var(--text);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
 }
 
 .block-container {
@@ -84,173 +103,291 @@ html, body, [data-testid="stAppViewContainer"] {
     max-width: 1500px;
 }
 
-/* SIDEBAR */
+h1, h2, h3, p {
+    color: var(--text);
+}
+
+[data-testid="stAppViewContainer"] .main {
+    background: var(--page);
+}
+
+
+/* =========================================
+   SIDEBAR
+========================================= */
 
 [data-testid="stSidebar"] {
     background: #FFFFFF;
-    border-right: 1px solid #EEE5E7;
+    border-right: 1px solid var(--border);
 }
 
 [data-testid="stSidebar"] > div:first-child {
-    padding-top: 1.5rem;
+    padding: 1.5rem 1rem;
 }
 
-.sidebar-logo {
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: var(--text);
+}
+
+.sidebar-brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 8px 5px 28px 5px;
+    padding: 10px 5px 25px 5px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 23px;
 }
 
-.logo-icon {
+.sidebar-logo-icon {
     background: var(--maroon);
     color: white;
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
     display: flex;
-    justify-content: center;
     align-items: center;
-    font-size: 23px;
+    justify-content: center;
+    font-size: 25px;
+    flex-shrink: 0;
 }
 
-.logo-title {
-    font-size: 23px;
-    font-weight: 850;
-    letter-spacing: 1px;
-    color: var(--maroon);
-}
-
-.logo-subtitle {
-    font-size: 10px;
+.sidebar-brand-title {
+    font-size: 24px;
+    font-weight: 900;
     letter-spacing: 1.5px;
-    color: #958A8E;
-    margin-top: -3px;
+    color: var(--maroon);
+    line-height: 1.2;
+}
+
+.sidebar-brand-subtitle {
+    color: #998A90;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
 }
 
 .sidebar-section {
-    color: #9A8C91;
+    color: #9A858D;
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: 1.5px;
-    margin: 20px 0 10px 4px;
+    margin: 23px 0 10px 3px;
+}
+
+.sidebar-active {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--maroon-light);
+    border: 1px solid var(--maroon-border);
+    color: var(--maroon);
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.sidebar-active-icon {
+    font-size: 17px;
 }
 
 .sidebar-note {
-    background: #F9F4F5;
-    padding: 13px;
+    background: #FAF7F7;
+    border: 1px solid var(--border);
     border-radius: 12px;
-    border: 1px solid #F0E4E7;
-    color: #66565C;
-    font-size: 12px;
-    line-height: 1.6;
+    padding: 14px;
+    color: #71636A;
+    font-size: 11px;
+    line-height: 1.8;
 }
 
-/* INPUTS */
+.sidebar-note strong {
+    color: var(--maroon);
+}
+
+.sidebar-footer {
+    background: var(--yellow-light);
+    border: 1px solid #F0E1AA;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.7;
+    color: #79652C;
+}
+
+
+/* =========================================
+   INPUTS
+========================================= */
 
 .stSelectbox label,
 .stFileUploader label {
-    color: #51464A !important;
-    font-weight: 650 !important;
+    color: var(--text) !important;
+    font-weight: 750 !important;
+    font-size: 12px !important;
 }
 
 .stSelectbox div[data-baseweb="select"] > div {
     border-radius: 10px;
-    border-color: #E8DDE0;
+    border: 1px solid #DED1D5;
     background: white;
+    min-height: 43px;
+}
+
+.stSelectbox div[data-baseweb="select"] > div:hover {
+    border-color: var(--maroon);
 }
 
 [data-testid="stFileUploader"] {
-    background: #FBF9F8;
-    border: 1.5px dashed #C9AAB3;
-    border-radius: 14px;
-    padding: 12px;
+    background: #FFFCF5;
+    border: 1.5px dashed #C9A5B0;
+    border-radius: 13px;
+    padding: 13px;
 }
 
-/* HERO */
+[data-testid="stFileUploader"]:hover {
+    border-color: var(--maroon);
+    background: #FFF9F3;
+}
+
+[data-testid="stFileUploader"] section {
+    background: transparent;
+}
+
+[data-testid="stFileUploader"] button {
+    border-radius: 8px;
+    border: 1px solid var(--maroon);
+    color: var(--maroon);
+    font-weight: 700;
+}
+
+
+/* =========================================
+   HERO
+========================================= */
 
 .hero {
-    background: linear-gradient(115deg, #5E162A 0%, #761F36 65%, #8A3048 100%);
+    background: linear-gradient(
+        115deg,
+        #5E162A 0%,
+        #761F36 65%,
+        #913B53 100%
+    );
     border-radius: 20px;
-    padding: 35px 38px;
+    padding: 37px 40px;
     color: white;
     position: relative;
     overflow: hidden;
-    min-height: 220px;
-    box-shadow: 0 8px 25px rgba(94, 22, 42, 0.12);
+    min-height: 245px;
+    box-shadow: 0 8px 24px rgba(94, 22, 42, 0.13);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    border: 35px solid rgba(255,255,255,0.045);
+    right: 70px;
+    top: -95px;
 }
 
 .hero::after {
     content: "";
     position: absolute;
-    width: 240px;
-    height: 240px;
+    width: 170px;
+    height: 170px;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.10);
-    right: 35px;
-    top: -90px;
+    border: 1px solid rgba(255,255,255,0.13);
+    right: -35px;
+    bottom: -100px;
 }
 
 .hero-eyebrow {
     color: var(--yellow);
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 850;
     letter-spacing: 2px;
-    margin-bottom: 13px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
 }
 
 .hero-title {
-    font-size: 34px;
-    font-weight: 850;
+    font-size: 37px;
+    font-weight: 900;
     line-height: 1.2;
-    color: white;
+    color: white !important;
     margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
 }
 
 .hero-description {
     font-size: 13px;
-    color: #F2E5E9;
-    line-height: 1.7;
-    max-width: 590px;
+    color: #F5E7EA !important;
+    line-height: 1.8;
+    max-width: 620px;
+    position: relative;
+    z-index: 1;
 }
 
 .hero-tag {
     display: inline-block;
     background: rgba(242,201,76,0.15);
-    color: #F8D96E;
-    border: 1px solid rgba(242,201,76,0.4);
+    color: #F9DA76;
+    border: 1px solid rgba(242,201,76,0.45);
     border-radius: 30px;
-    padding: 6px 12px;
+    padding: 7px 13px;
     font-size: 10px;
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: 1px;
     margin-top: 17px;
+    position: relative;
+    z-index: 1;
 }
 
-/* SECTION */
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
 
 .section-heading {
-    font-size: 19px;
-    font-weight: 800;
-    color: #35252B;
-    margin: 28px 0 5px 0;
+    font-size: 20px;
+    font-weight: 850;
+    color: #38262D;
+    margin: 29px 0 5px 0;
 }
 
 .section-caption {
     font-size: 12px;
-    color: #8A8084;
-    margin-bottom: 16px;
+    color: #8B8085;
+    margin-bottom: 17px;
+    line-height: 1.6;
 }
 
-/* STAT CARDS */
+.section-line {
+    width: 43px;
+    height: 4px;
+    background: var(--yellow);
+    border-radius: 10px;
+    margin: 8px 0 12px 0;
+}
+
+
+/* =========================================
+   STATISTICS
+========================================= */
 
 .stat-card {
     background: white;
-    border: 1px solid #EEE6E7;
+    border: 1px solid var(--border);
     border-radius: 15px;
     padding: 19px 20px;
-    min-height: 110px;
-    box-shadow: 0 3px 12px rgba(50,20,30,0.025);
+    min-height: 125px;
+    box-shadow: 0 3px 13px rgba(50,20,30,0.025);
     position: relative;
     overflow: hidden;
 }
@@ -260,62 +397,98 @@ html, body, [data-testid="stAppViewContainer"] {
     position: absolute;
     left: 0;
     top: 0;
-    width: 4px;
+    width: 5px;
     height: 100%;
     background: var(--yellow);
 }
 
+.stat-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--maroon-light);
+    color: var(--maroon);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
 .stat-label {
-    color: #898087;
-    font-size: 11px;
-    font-weight: 650;
-    margin-bottom: 9px;
+    color: #887C81;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
 }
 
 .stat-value {
     color: var(--maroon);
-    font-size: 27px;
-    font-weight: 850;
+    font-size: 29px;
+    font-weight: 900;
+    line-height: 1.1;
 }
 
 .stat-description {
-    color: #A1989C;
+    color: #A0969A;
     font-size: 10px;
-    margin-top: 3px;
+    margin-top: 6px;
 }
 
-/* PANELS */
+
+/* =========================================
+   PANELS
+========================================= */
 
 .panel {
     background: white;
-    border: 1px solid #EEE6E7;
+    border: 1px solid var(--border);
     border-radius: 16px;
     padding: 21px;
-    min-height: 100%;
+    box-shadow: 0 3px 13px rgba(50,20,30,0.025);
 }
 
 .panel-heading {
     color: #3A2930;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 850;
     margin-bottom: 5px;
 }
 
 .panel-description {
-    color: #92878B;
+    color: #95898E;
     font-size: 11px;
-    margin-bottom: 18px;
+    line-height: 1.6;
+    margin-bottom: 15px;
 }
 
-/* BUTTONS */
+.panel-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--maroon);
+    color: white;
+    border-radius: 8px;
+    min-width: 28px;
+    height: 27px;
+    font-size: 11px;
+    font-weight: 850;
+    margin-right: 8px;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
 
 .stButton > button {
     background: var(--maroon);
     color: white;
     border: 1px solid var(--maroon);
-    border-radius: 10px;
-    font-weight: 750;
-    min-height: 43px;
+    border-radius: 11px;
+    font-weight: 800;
+    min-height: 46px;
     transition: 0.2s ease;
 }
 
@@ -326,12 +499,19 @@ html, body, [data-testid="stAppViewContainer"] {
     transform: translateY(-1px);
 }
 
+.stButton > button:disabled {
+    background: #C7B9BE;
+    border-color: #C7B9BE;
+    color: white;
+}
+
 .stDownloadButton > button {
     background: var(--yellow-light);
     color: var(--maroon);
-    border: 1px solid #EEDB9D;
-    border-radius: 9px;
-    font-weight: 750;
+    border: 1px solid #EBD998;
+    border-radius: 10px;
+    font-weight: 800;
+    min-height: 42px;
 }
 
 .stDownloadButton > button:hover {
@@ -340,14 +520,82 @@ html, body, [data-testid="stAppViewContainer"] {
     border-color: var(--yellow);
 }
 
-/* RESULTS */
+
+/* =========================================
+   INFO BOXES
+========================================= */
+
+.info-box {
+    background: var(--yellow-light);
+    border: 1px solid #F0DFA8;
+    border-left: 5px solid var(--yellow);
+    padding: 15px 18px;
+    border-radius: 11px;
+    color: #6C5B2F;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.info-box strong {
+    color: var(--maroon);
+}
+
+.ready-box {
+    background: var(--maroon-light);
+    border: 1px solid var(--maroon-border);
+    border-left: 5px solid var(--maroon);
+    padding: 15px 18px;
+    border-radius: 11px;
+    color: #69545D;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   CONFIG CARD
+========================================= */
+
+.config-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    text-align: center;
+    min-height: 91px;
+}
+
+.config-label {
+    font-size: 9px;
+    color: #93878C;
+    font-weight: 750;
+    letter-spacing: 1px;
+}
+
+.config-value {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--maroon);
+    margin: 5px 0;
+}
+
+.config-detail {
+    font-size: 10px;
+    color: #91858A;
+}
+
+
+/* =========================================
+   RESULTS
+========================================= */
 
 .result-card {
     background: white;
-    border: 1px solid #EEE6E7;
-    border-radius: 13px;
-    padding: 10px;
-    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 7px;
+    min-height: 115px;
 }
 
 .result-rank {
@@ -355,71 +603,136 @@ html, body, [data-testid="stAppViewContainer"] {
     background: var(--maroon-light);
     color: var(--maroon);
     border-radius: 7px;
-    padding: 4px 9px;
+    padding: 5px 9px;
     font-size: 10px;
-    font-weight: 800;
-    margin-bottom: 8px;
+    font-weight: 850;
+    margin-bottom: 9px;
 }
 
 .result-label {
+    display: inline-block;
     font-size: 10px;
-    font-weight: 800;
-    margin-top: 8px;
-}
-
-.result-score {
-    color: var(--maroon);
-    font-size: 16px;
     font-weight: 850;
-    margin-top: 3px;
+    border-radius: 6px;
+    padding: 5px 8px;
 }
 
 .normal-label {
-    color: #23845A;
+    color: #237C56;
     background: #E8F5EE;
-    border-radius: 6px;
-    padding: 4px 7px;
 }
 
 .pneumonia-label {
     color: #A85A21;
     background: #FFF0E3;
-    border-radius: 6px;
-    padding: 4px 7px;
 }
 
-/* INFO */
-
-.info-box {
-    background: #FFF9E8;
-    border: 1px solid #F0DEAA;
-    border-left: 4px solid var(--yellow);
-    padding: 14px 17px;
-    border-radius: 10px;
-    color: #695B35;
-    font-size: 11px;
-    line-height: 1.7;
+.result-score {
+    color: var(--maroon);
+    font-size: 20px;
+    font-weight: 900;
+    margin-top: 8px;
 }
 
-/* TABLE */
+.result-score-caption {
+    color: #A1979B;
+    font-size: 9px;
+    margin-top: 2px;
+}
+
+
+/* =========================================
+   METRICS
+========================================= */
+
+[data-testid="stMetric"] {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 15px 17px;
+    box-shadow: 0 3px 10px rgba(50,20,30,0.02);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #81757B !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--maroon) !important;
+    font-size: 24px !important;
+    font-weight: 900 !important;
+}
+
+
+/* =========================================
+   DATAFRAME
+========================================= */
 
 [data-testid="stDataFrame"] {
-    border: 1px solid #EEE6E7;
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
     overflow: hidden;
 }
 
-/* FOOTER */
+
+/* =========================================
+   ALERTS
+========================================= */
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
 
 .footer {
     text-align: center;
-    color: #A39A9E;
+    color: #9A8F93;
     font-size: 10px;
+    line-height: 1.8;
     padding: 25px 0 5px 0;
 }
 
+.footer-brand {
+    color: var(--maroon);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
 hr {
-    border-color: #EEE5E7;
+    border-color: var(--border);
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .hero {
+        padding: 27px 23px;
+        min-height: auto;
+    }
+
+    .hero-title {
+        font-size: 28px;
+    }
+
+    .hero-description {
+        font-size: 12px;
+    }
+
+    .block-container {
+        padding-top: 1rem;
+    }
+
 }
 
 </style>
@@ -461,6 +774,7 @@ def load_embeddings(model_name):
     )
 
     with np.load(embedding_path) as data:
+
         gallery_embeddings = np.asarray(
             data["gallery"],
             dtype=np.float32
@@ -499,6 +813,7 @@ def load_gallery_image(label, filename):
     )
 
     with Image.open(image_path) as image:
+
         return image.convert("RGB")
 
 
@@ -534,7 +849,7 @@ def preprocess_image(image, model_name):
         )
 
     # CNN extractor sudah memiliki Rescaling layer.
-    # Karena itu tidak dilakukan scaling tambahan.
+    # Tidak dilakukan scaling tambahan.
 
     return image_array
 
@@ -616,32 +931,33 @@ def perform_retrieval(image, model_name, top_k):
 with st.sidebar:
 
     st.markdown("""
-    <div class="sidebar-logo">
-        <div class="logo-icon">🩻</div>
+    <div class="sidebar-brand">
+
+        <div class="sidebar-logo-icon">🩻</div>
+
         <div>
-            <div class="logo-title">RADIAL</div>
-            <div class="logo-subtitle">RADIOLOGY IMAGE RETRIEVAL</div>
+            <div class="sidebar-brand-title">RADIAL</div>
+            <div class="sidebar-brand-subtitle">
+                RADIOLOGY IMAGE RETRIEVAL
+            </div>
         </div>
+
     </div>
     """, unsafe_allow_html=True)
 
+
     st.markdown(
-        '<div class="sidebar-section">NAVIGATION</div>',
+        '<div class="sidebar-section">MAIN MENU</div>',
         unsafe_allow_html=True
     )
 
     st.markdown("""
-    <div style="
-        background:#F5E9ED;
-        color:#761F36;
-        padding:11px 13px;
-        border-radius:9px;
-        font-size:13px;
-        font-weight:750;
-        margin-bottom:20px;">
-        ◈ &nbsp; Dashboard
+    <div class="sidebar-active">
+        <span class="sidebar-active-icon">◈</span>
+        Dashboard
     </div>
     """, unsafe_allow_html=True)
+
 
     st.markdown(
         '<div class="sidebar-section">RETRIEVAL SETTINGS</div>',
@@ -655,10 +971,30 @@ with st.sidebar:
     )
 
     top_k = st.selectbox(
-        "Number of Results",
+        "Number of Results (Top-K)",
         [5, 10],
         index=0
     )
+
+
+    st.markdown(
+        '<div class="sidebar-section">AVAILABLE MODELS</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("""
+    <div class="sidebar-note">
+        <strong>01 · CNN</strong><br>
+        Convolutional Neural Network<br><br>
+
+        <strong>02 · MobileNetV2</strong><br>
+        Lightweight Feature Extractor<br><br>
+
+        <strong>03 · DenseNet121</strong><br>
+        Densely Connected CNN
+    </div>
+    """, unsafe_allow_html=True)
+
 
     st.markdown(
         '<div class="sidebar-section">GALLERY INFORMATION</div>',
@@ -667,24 +1003,39 @@ with st.sidebar:
 
     st.markdown("""
     <div class="sidebar-note">
-        <b style="color:#761F36;">5,217 X-Ray Images</b><br>
-        1,341 Normal images<br>
-        3,876 Pneumonia images<br><br>
-        <span style="color:#9B858D;">
-        Two image categories are available
-        in the retrieval gallery.
+        <strong>5,217 X-Ray Images</strong><br><br>
+
+        <span style="color:#23845A;font-weight:800;">
+        ● NORMAL
+        </span>
+        &nbsp; 1,341 images<br>
+
+        <span style="color:#B76B27;font-weight:800;">
+        ● PNEUMONIA
+        </span>
+        &nbsp; 3,876 images<br><br>
+
+        <span style="color:#998B91;">
+        Two categories are available in
+        the image retrieval gallery.
         </span>
     </div>
     """, unsafe_allow_html=True)
 
+
     st.markdown("<br>", unsafe_allow_html=True)
 
-    st.caption("RADIAL · Chest X-Ray Image Retrieval")
-    st.caption("Version 1.0")
+    st.markdown("""
+    <div class="sidebar-footer">
+        <strong>RADIAL PLATFORM</strong><br>
+        Chest X-Ray Image Retrieval<br>
+        Academic Project · Version 1.0
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 12. MAIN DASHBOARD
+# 12. MAIN HEADER
 # =========================================================
 
 st.markdown("""
@@ -700,14 +1051,14 @@ st.markdown("""
     </div>
 
     <div class="hero-description">
-        Explore visually similar chest X-ray images using
+        Discover visually similar chest X-ray images using
         deep learning feature extraction and cosine similarity.
-        Select an image and discover its closest matches
-        from the image gallery.
+        Upload an image and explore its closest matches
+        from the existing image gallery.
     </div>
 
     <div class="hero-tag">
-        DEEP LEARNING · IMAGE RETRIEVAL
+        DEEP LEARNING &nbsp; · &nbsp; IMAGE RETRIEVAL
     </div>
 
 </div>
@@ -715,90 +1066,152 @@ st.markdown("""
 
 
 # =========================================================
-# 13. STATISTICS
+# 13. GALLERY OVERVIEW
 # =========================================================
 
-st.markdown(
-    '<div class="section-heading">Gallery Overview</div>',
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="section-heading">
+    Gallery Overview
+</div>
 
-st.markdown(
-    '<div class="section-caption">Overview of the available image retrieval resources.</div>',
-    unsafe_allow_html=True
-)
+<div class="section-line"></div>
 
-stat1, stat2, stat3 = st.columns(3)
+<div class="section-caption">
+    Overview of the available image retrieval resources and
+    feature extraction models.
+</div>
+""", unsafe_allow_html=True)
+
+
+stat1, stat2, stat3 = st.columns(3, gap="medium")
+
 
 with stat1:
 
     st.markdown("""
     <div class="stat-card">
-        <div class="stat-label">TOTAL GALLERY IMAGES</div>
-        <div class="stat-value">5,217</div>
-        <div class="stat-description">Available X-ray images</div>
+
+        <div class="stat-icon">▦</div>
+
+        <div class="stat-label">
+            TOTAL GALLERY IMAGES
+        </div>
+
+        <div class="stat-value">
+            5,217
+        </div>
+
+        <div class="stat-description">
+            Available chest X-ray images
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
+
 
 with stat2:
 
     st.markdown("""
     <div class="stat-card">
-        <div class="stat-label">FEATURE EXTRACTORS</div>
-        <div class="stat-value">03</div>
-        <div class="stat-description">CNN · MobileNetV2 · DenseNet121</div>
+
+        <div class="stat-icon">◈</div>
+
+        <div class="stat-label">
+            FEATURE EXTRACTORS
+        </div>
+
+        <div class="stat-value">
+            03
+        </div>
+
+        <div class="stat-description">
+            CNN · MobileNetV2 · DenseNet121
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
+
 
 with stat3:
 
     st.markdown("""
     <div class="stat-card">
-        <div class="stat-label">IMAGE CATEGORIES</div>
-        <div class="stat-value">02</div>
-        <div class="stat-description">NORMAL · PNEUMONIA</div>
+
+        <div class="stat-icon">▣</div>
+
+        <div class="stat-label">
+            IMAGE CATEGORIES
+        </div>
+
+        <div class="stat-value">
+            02
+        </div>
+
+        <div class="stat-description">
+            NORMAL · PNEUMONIA
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 14. IMAGE UPLOAD AND PREVIEW
+# 14. IMAGE RETRIEVAL SECTION
 # =========================================================
 
-st.markdown(
-    '<div class="section-heading">Image Retrieval</div>',
-    unsafe_allow_html=True
-)
+st.markdown("""
+<div class="section-heading">
+    Image Retrieval
+</div>
 
-st.markdown(
-    '<div class="section-caption">Upload a chest X-ray image to find visually similar images in the gallery.</div>',
-    unsafe_allow_html=True
-)
+<div class="section-line"></div>
+
+<div class="section-caption">
+    Upload a chest X-ray image to find visually similar images
+    from the existing gallery.
+</div>
+""", unsafe_allow_html=True)
+
 
 upload_col, preview_col = st.columns(
     [1, 1],
     gap="large"
 )
 
+
 uploaded_file = None
 uploaded_image = None
+
+
+# ---------------------------------------------------------
+# UPLOAD IMAGE
+# ---------------------------------------------------------
 
 with upload_col:
 
     st.markdown("""
     <div class="panel">
-        <div class="panel-heading">01. Upload Image</div>
+
+        <div class="panel-heading">
+            <span class="panel-number">01</span>
+            Upload Image
+        </div>
+
         <div class="panel-description">
             Select a chest X-ray image from your device.
+            Supported formats: JPG, JPEG, PNG.
         </div>
+
     </div>
     """, unsafe_allow_html=True)
+
 
     uploaded_file = st.file_uploader(
         "Choose X-ray image",
         type=["jpg", "jpeg", "png"],
         label_visibility="collapsed"
     )
+
 
     if uploaded_file is not None:
 
@@ -813,19 +1226,32 @@ with upload_col:
         except Exception:
 
             st.error("Unable to read the uploaded image.")
+
             uploaded_image = None
 
+
+# ---------------------------------------------------------
+# IMAGE PREVIEW
+# ---------------------------------------------------------
 
 with preview_col:
 
     st.markdown("""
     <div class="panel">
-        <div class="panel-heading">02. Image Preview</div>
-        <div class="panel-description">
-            Preview the selected image before retrieval.
+
+        <div class="panel-heading">
+            <span class="panel-number">02</span>
+            Image Preview
         </div>
+
+        <div class="panel-description">
+            Review your selected image before starting
+            the retrieval process.
+        </div>
+
     </div>
     """, unsafe_allow_html=True)
+
 
     if uploaded_image is not None:
 
@@ -839,78 +1265,105 @@ with preview_col:
 
         st.markdown("""
         <div style="
-            background:#FBF9F8;
-            border:1px dashed #DCCBD0;
-            border-radius:13px;
-            min-height:210px;
+            background:#FFFCF7;
+            border:1.5px dashed #D8BBC3;
+            border-radius:14px;
+            min-height:235px;
             display:flex;
+            flex-direction:column;
             align-items:center;
             justify-content:center;
             text-align:center;
-            color:#A4979C;
-            font-size:12px;
+            color:#9B8B91;
             padding:20px;">
-            <div>
-                <div style="font-size:35px;margin-bottom:10px;">🩻</div>
-                <b>No image selected</b><br>
+
+            <div style="
+                font-size:43px;
+                margin-bottom:12px;">
+                🩻
+            </div>
+
+            <div style="
+                color:#761F36;
+                font-size:14px;
+                font-weight:800;">
+                No Image Selected
+            </div>
+
+            <div style="
+                font-size:11px;
+                margin-top:7px;">
                 Your uploaded X-ray image will appear here.
             </div>
+
         </div>
         """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 15. RETRIEVAL ACTION
+# 15. RETRIEVAL CONFIGURATION
 # =========================================================
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-action_col, setting_col = st.columns([3, 1])
+
+action_col, setting_col = st.columns(
+    [1.8, 1],
+    gap="medium"
+)
+
 
 with action_col:
 
     st.markdown("""
-    <div style="
-        background:#F5E9ED;
-        border:1px solid #EAD8DE;
-        border-radius:12px;
-        padding:13px 17px;
-        color:#761F36;
-        font-size:12px;
-        line-height:1.6;">
-        <b>Ready to retrieve?</b><br>
-        The system will compare your uploaded image with
-        the existing gallery using cosine similarity.
+    <div class="ready-box">
+
+        <strong style="color:#761F36;font-size:13px;">
+            Ready to Retrieve?
+        </strong>
+
+        <br>
+
+        The system will extract image features and compare
+        them against the gallery using cosine similarity.
+
+        <br>
+
+        Upload an image first to activate the retrieval button.
+
     </div>
     """, unsafe_allow_html=True)
+
 
 with setting_col:
 
     st.markdown(
         f"""
-        <div style="
-            background:white;
-            border:1px solid #EEE6E7;
-            border-radius:12px;
-            padding:13px;
-            text-align:center;">
-            <div style="font-size:10px;color:#91858A;">
+        <div class="config-card">
+
+            <div class="config-label">
                 CURRENT CONFIGURATION
             </div>
-            <div style="font-size:14px;font-weight:800;color:#761F36;">
+
+            <div class="config-value">
                 {html.escape(selected_model)}
             </div>
-            <div style="font-size:10px;color:#91858A;">
+
+            <div class="config-detail">
                 Top-{top_k} · Cosine Similarity
             </div>
+
         </div>
         """,
         unsafe_allow_html=True
     )
 
 
+st.markdown("<br>", unsafe_allow_html=True)
+
+
 run_button = st.button(
-    "⌕  Find Similar X-Ray Images",
+    "⌕   FIND SIMILAR X-RAY IMAGES",
     type="primary",
     use_container_width=True,
     disabled=uploaded_image is None
@@ -940,6 +1393,10 @@ else:
     current_signature = None
 
 
+# =========================================================
+# 17. EXECUTE RETRIEVAL
+# =========================================================
+
 if run_button and uploaded_image is not None:
 
     try:
@@ -959,10 +1416,16 @@ if run_button and uploaded_image is not None:
             elapsed_time = time.time() - start_time
 
             st.session_state["retrieval_results"] = retrieval_results
+
             st.session_state["retrieval_signature"] = current_signature
+
             st.session_state["retrieval_time"] = elapsed_time
 
-        st.success("Image retrieval completed successfully.")
+
+        st.success(
+            "Image retrieval completed successfully!"
+        )
+
 
     except Exception as error:
 
@@ -972,7 +1435,7 @@ if run_button and uploaded_image is not None:
 
 
 # =========================================================
-# 17. DISPLAY RETRIEVAL RESULTS
+# 18. DISPLAY RETRIEVAL RESULTS
 # =========================================================
 
 if (
@@ -984,41 +1447,73 @@ if (
 
     retrieval_time = st.session_state["retrieval_time"]
 
+
     st.markdown("---")
 
-    st.markdown(
-        '<div class="section-heading">Retrieval Results</div>',
-        unsafe_allow_html=True
-    )
 
-    st.markdown(
-        '<div class="section-caption">Images ranked by their cosine similarity to the uploaded query image.</div>',
-        unsafe_allow_html=True
-    )
+    st.markdown("""
+    <div class="section-heading">
+        Retrieval Results
+    </div>
 
-    metric1, metric2, metric3 = st.columns(3)
+    <div class="section-line"></div>
 
-    metric1.metric(
-        "Retrieved Images",
-        len(results)
-    )
+    <div class="section-caption">
+        Images are ranked according to their cosine similarity
+        with the uploaded query image.
+    </div>
+    """, unsafe_allow_html=True)
 
-    metric2.metric(
-        "Feature Extractor",
-        selected_model
-    )
 
-    metric3.metric(
-        "Processing Time",
-        f"{retrieval_time:.2f} sec"
-    )
+    # -----------------------------------------------------
+    # RETRIEVAL METRICS
+    # -----------------------------------------------------
+
+    metric1, metric2, metric3 = st.columns(3, gap="medium")
+
+
+    with metric1:
+
+        st.metric(
+            "Retrieved Images",
+            len(results)
+        )
+
+
+    with metric2:
+
+        st.metric(
+            "Feature Extractor",
+            selected_model
+        )
+
+
+    with metric3:
+
+        st.metric(
+            "Processing Time",
+            f"{retrieval_time:.2f} sec"
+        )
+
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="panel-heading">Similar Image Gallery</div>',
-        unsafe_allow_html=True
-    )
+
+    # -----------------------------------------------------
+    # SIMILAR IMAGE GALLERY
+    # -----------------------------------------------------
+
+    st.markdown("""
+    <div class="panel-heading">
+        Similar Image Gallery
+    </div>
+
+    <div class="section-caption">
+        Top-ranked images retrieved from the gallery.
+        Higher similarity scores indicate greater feature similarity.
+    </div>
+    """, unsafe_allow_html=True)
+
 
     # Five cards per row.
     # Top-10 automatically becomes two rows.
@@ -1027,7 +1522,11 @@ if (
 
         result_row = results[start:start + 5]
 
-        result_columns = st.columns(5, gap="medium")
+        result_columns = st.columns(
+            5,
+            gap="medium"
+        )
+
 
         for column, result in zip(result_columns, result_row):
 
@@ -1040,39 +1539,47 @@ if (
                         result["Filename"]
                     )
 
+
                     st.image(
                         result_image,
                         use_container_width=True
                     )
 
+
+                    label_class = (
+                        "normal-label"
+                        if result["Label"] == "NORMAL"
+                        else "pneumonia-label"
+                    )
+
+
                     st.markdown(
                         f"""
                         <div class="result-card">
+
                             <div class="result-rank">
                                 RANK #{result['Rank']}
                             </div>
-                            <div style="margin-top:5px;">
-                                <span class="{
-                                    'normal-label'
-                                    if result['Label'] == 'NORMAL'
-                                    else 'pneumonia-label'
-                                }" style="font-size:10px;font-weight:800;">
+
+                            <div>
+                                <span class="result-label {label_class}">
                                     {html.escape(str(result['Label']))}
                                 </span>
                             </div>
+
                             <div class="result-score">
                                 {result['Similarity'] * 100:.2f}%
                             </div>
-                            <div style="
-                                color:#A1979B;
-                                font-size:9px;
-                                margin-top:3px;">
-                                Cosine Similarity
+
+                            <div class="result-score-caption">
+                                COSINE SIMILARITY
                             </div>
+
                         </div>
                         """,
                         unsafe_allow_html=True
                     )
+
 
                 except Exception as error:
 
@@ -1082,21 +1589,33 @@ if (
 
 
     # =====================================================
-    # RESULTS TABLE
+    # 19. DETAILED RESULTS
     # =====================================================
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="section-heading">Detailed Results</div>',
-        unsafe_allow_html=True
-    )
+
+    st.markdown("""
+    <div class="section-heading">
+        Detailed Results
+    </div>
+
+    <div class="section-line"></div>
+
+    <div class="section-caption">
+        Detailed information about the retrieved images,
+        including rank, category, and similarity score.
+    </div>
+    """, unsafe_allow_html=True)
+
 
     results_df = pd.DataFrame(results)
+
 
     results_df["Similarity (%)"] = (
         results_df["Similarity"] * 100
     ).round(2)
+
 
     display_df = results_df[
         [
@@ -1107,69 +1626,107 @@ if (
         ]
     ]
 
+
     st.dataframe(
         display_df,
         use_container_width=True,
         hide_index=True,
         column_config={
+
             "Rank": st.column_config.NumberColumn(
                 "Rank",
                 width="small"
             ),
+
             "Filename": st.column_config.TextColumn(
                 "Image Filename",
                 width="large"
             ),
+
             "Label": st.column_config.TextColumn(
                 "Category",
                 width="medium"
             ),
+
             "Similarity (%)": st.column_config.ProgressColumn(
                 "Similarity",
                 format="%.2f%%",
                 min_value=0,
                 max_value=100
             )
+
         }
     )
 
-    # CSV DOWNLOAD
+
+    # =====================================================
+    # 20. DOWNLOAD RESULTS
+    # =====================================================
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
 
     csv_data = display_df.to_csv(
         index=False
     ).encode("utf-8")
 
+
     st.download_button(
-        label="↓  Download Results (CSV)",
+        label="↓   DOWNLOAD RETRIEVAL RESULTS (CSV)",
         data=csv_data,
         file_name="radial_retrieval_results.csv",
-        mime="text/csv"
+        mime="text/csv",
+        use_container_width=True
     )
+
+
+    # =====================================================
+    # 21. IMPORTANT INFORMATION
+    # =====================================================
 
     st.markdown("<br>", unsafe_allow_html=True)
 
+
     st.markdown("""
     <div class="info-box">
-        <b>Important Note</b><br>
+
+        <strong>IMPORTANT NOTE</strong>
+
+        <br>
+
         The similarity score represents the feature similarity
-        between the uploaded image and the retrieved gallery image.
-        It does not represent diagnostic confidence and should not
-        be interpreted as a medical diagnosis.
+        between the uploaded query image and the retrieved
+        gallery image.
+
+        It does not represent diagnostic confidence and should
+        not be interpreted as a medical diagnosis.
+
     </div>
     """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 18. FOOTER
+# 22. FOOTER
 # =========================================================
 
 st.markdown("""
 <div class="footer">
+
     <hr>
-    <b style="color:#761F36;">RADIAL</b>
-    &nbsp; | &nbsp;
+
+    <div class="footer-brand">
+        RADIAL
+    </div>
+
     Chest X-Ray Image Retrieval Platform
+
+    <br>
+
+    Powered by Deep Learning & Cosine Similarity
+
     <br><br>
-    Developed for academic and research purposes.
+
+    Developed for Academic and Research Purposes.
+
 </div>
 """, unsafe_allow_html=True)
