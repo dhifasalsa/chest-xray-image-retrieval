@@ -11,6 +11,7 @@ from io import BytesIO
 from PIL import Image
 from huggingface_hub import hf_hub_download
 from sklearn.metrics.pairwise import cosine_similarity
+import streamlit.components.v1 as components
 
 
 # =========================================================
@@ -680,35 +681,113 @@ with st.sidebar:
 
 
 
+
 # =========================================================
 # 12. MAIN DASHBOARD
 # =========================================================
 
-hero_html = """
-<div class="hero">
-    <div class="hero-eyebrow">
-        RADIOLOGY IMAGE ANALYSIS PLATFORM
-    </div>
+components.html("""
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+* {
+    box-sizing: border-box;
+}
 
-    <div class="hero-title">
-        Chest X-Ray<br>
-        Image Retrieval
-    </div>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
 
-    <div class="hero-description">
-        Explore visually similar chest X-ray images using
-        deep learning feature extraction and cosine similarity.
-        Select an image and discover its closest matches
-        from the image gallery.
-    </div>
+.hero {
+    background: linear-gradient(
+        115deg,
+        #5E162A 0%,
+        #761F36 65%,
+        #8A3048 100%
+    );
+    border-radius: 20px;
+    padding: 38px 40px;
+    min-height: 250px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+}
 
-    <div class="hero-tag">
-        DEEP LEARNING · IMAGE RETRIEVAL
-    </div>
-</div>
-"""
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.15);
+    right: 45px;
+    top: -100px;
+}
 
-st.markdown(hero_html, unsafe_allow_html=True)
+.hero-eyebrow {
+    color: #F2C94C;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+.hero-title {
+    color: white;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 15px;
+}
+
+.hero-description {
+    color: #F8EDEF;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 650px;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: #F2C94C;
+    color: #5E162A;
+    border-radius: 30px;
+    padding: 8px 14px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 19px;
+}
+</style>
+</head>
+
+<body>
+    <div class="hero">
+        <div class="hero-eyebrow">
+            RADIOLOGY IMAGE ANALYSIS PLATFORM
+        </div>
+
+        <div class="hero-title">
+            Chest X-Ray<br>
+            Image Retrieval
+        </div>
+
+        <div class="hero-description">
+            Explore visually similar chest X-ray images using
+            deep learning feature extraction and cosine similarity.
+            Select an image and discover its closest matches
+            from the image gallery.
+        </div>
+
+        <div class="hero-tag">
+            DEEP LEARNING · IMAGE RETRIEVAL
+        </div>
+    </div>
+</body>
+</html>
+""", height=290, scrolling=False)
 
 
 
