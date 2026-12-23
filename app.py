@@ -8,7 +8,7 @@ import time
 import html
 
 from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageOps
 from huggingface_hub import hf_hub_download
 from sklearn.metrics.pairwise import cosine_similarity
 import streamlit.components.v1 as components
@@ -139,72 +139,77 @@ p {
     margin-top: 3px;
 }
 
-/* HERO */
+/* BUTTON */
 
-.hero {
-    background: linear-gradient(
-        115deg,
-        #5E162A 0%,
-        #761F36 55%,
-        #8B354D 100%
-    );
-    border-radius: 20px;
-    padding: 34px 38px;
-    color: white;
-    min-height: 220px;
-    overflow: hidden;
-    position: relative;
+.stButton > button {
+    background: #761F36 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #761F36 !important;
+    border-radius: 10px;
+    padding: 12px 20px;
+    min-height: 48px;
+    font-weight: 750;
 }
 
-.hero-label {
-    color: #F2C94C;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
+.stButton > button p,
+.stButton > button span,
+.stButton > button div {
+    color: #FFFFFF !important;
 }
 
-.hero-title {
-    color: white;
-    font-size: 34px;
-    font-weight: 850;
-    line-height: 1.2;
-    margin-bottom: 12px;
+.stButton > button:hover {
+    background: #5E162A !important;
+    color: #FFFFFF !important;
+    border-color: #5E162A !important;
 }
 
-.hero-description {
-    color: #F3E5E9;
-    font-size: 13px;
-    line-height: 1.7;
-    max-width: 650px;
+.stButton > button:hover p,
+.stButton > button:hover span {
+    color: #FFFFFF !important;
 }
 
-.hero-tag {
-    display: inline-block;
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.2);
-    color: #FFF5F7;
-    border-radius: 20px;
-    padding: 7px 13px;
-    font-size: 10px;
-    font-weight: 700;
-    margin-top: 18px;
+.stButton > button:disabled {
+    background: #C9B8BD !important;
+    color: #FFFFFF !important;
+    border-color: #C9B8BD !important;
+    opacity: 1 !important;
 }
 
-/* SECTION */
+/* SELECTBOX */
 
-.section-heading {
-    color: #5E162A;
-    font-size: 19px;
-    font-weight: 800;
-    margin-top: 27px;
-    margin-bottom: 4px;
+.stSelectbox label {
+    color: #5E162A !important;
+    font-size: 12px !important;
+    font-weight: 750 !important;
 }
 
-.section-description {
-    color: #8A8084;
-    font-size: 12px;
-    margin-bottom: 17px;
+.stSelectbox div[data-baseweb="select"] > div {
+    border-radius: 9px;
+    border-color: #E6D9DD;
+    background: white;
+}
+
+/* UPLOADER */
+
+[data-testid="stFileUploader"] {
+    background: #FCFAFA;
+    border: 1.5px dashed #D9BEC6;
+    border-radius: 13px;
+    padding: 12px;
+}
+
+[data-testid="stFileUploader"]:hover {
+    border-color: #761F36;
+}
+
+[data-testid="stFileUploader"] section {
+    background: transparent;
+}
+
+/* RESULT IMAGE */
+
+[data-testid="stImage"] img {
+    object-fit: contain;
 }
 
 /* STATISTICS */
@@ -238,69 +243,20 @@ p {
     margin-top: 2px;
 }
 
-/* UPLOADER */
+/* SECTION */
 
-[data-testid="stFileUploader"] {
-    background: #FCFAFA;
-    border: 1.5px dashed #D9BEC6;
-    border-radius: 13px;
-    padding: 12px;
+.section-heading {
+    color: #5E162A;
+    font-size: 19px;
+    font-weight: 800;
+    margin-top: 27px;
+    margin-bottom: 4px;
 }
 
-[data-testid="stFileUploader"]:hover {
-    border-color: #761F36;
-}
-
-[data-testid="stFileUploader"] section {
-    background: transparent;
-}
-
-[data-testid="stFileUploader"] button {
-    border-radius: 8px;
-}
-
-/* SELECTBOX */
-
-.stSelectbox label {
-    color: #5E162A !important;
-    font-size: 12px !important;
-    font-weight: 750 !important;
-}
-
-.stSelectbox div[data-baseweb="select"] > div {
-    border-radius: 9px;
-    border-color: #E6D9DD;
-    background: white;
-}
-
-/* BUTTON */
-
-.stButton > button {
-    background: #761F36;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 20px;
-    min-height: 48px;
-    font-weight: 750;
-    transition: .2s ease;
-}
-
-.stButton > button:hover {
-    background: #5E162A;
-    color: white;
-    border: none;
-}
-
-.stButton > button:disabled {
-    background: #C9B8BD;
-    color: white;
-}
-
-/* RESULT */
-
-[data-testid="stImage"] img {
-    object-fit: contain;
+.section-description {
+    color: #8A8084;
+    font-size: 12px;
+    margin-bottom: 17px;
 }
 
 /* INFO */
@@ -314,14 +270,6 @@ p {
     font-size: 11px;
     line-height: 1.7;
     margin-top: 18px;
-}
-
-/* DATAFRAME */
-
-[data-testid="stDataFrame"] {
-    border: 1px solid #EEE6E8;
-    border-radius: 10px;
-    overflow: hidden;
 }
 
 /* FOOTER */
@@ -353,12 +301,10 @@ def load_model(model_name):
         repo_type="dataset"
     )
 
-    model = tf.keras.models.load_model(
+    return tf.keras.models.load_model(
         model_path,
         compile=False
     )
-
-    return model
 
 
 # =========================================================
@@ -474,7 +420,7 @@ def extract_feature(image, model, model_name):
 # 10. IMAGE RETRIEVAL
 # =========================================================
 
-def perform_retrieval(image, model_name, top_k):
+def perform_retrieval(image, model_name, top_k, similarity_method):
 
     model = load_model(model_name)
 
@@ -494,15 +440,35 @@ def perform_retrieval(image, model_name, top_k):
         model_name
     )
 
-    # Only one similarity method: Cosine Similarity
-    similarities = cosine_similarity(
-        query_feature,
-        gallery_embeddings
-    )[0]
+    # COSINE SIMILARITY
+    if similarity_method == "Cosine Similarity":
 
-    ranked_indices = np.argsort(
-        similarities
-    )[::-1][:top_k]
+        scores = cosine_similarity(
+            query_feature,
+            gallery_embeddings
+        )[0]
+
+        # Higher score = more similar
+        ranked_indices = np.argsort(scores)[::-1][:top_k]
+
+        score_name = "Similarity"
+
+    # EUCLIDEAN DISTANCE
+    elif similarity_method == "Euclidean Distance":
+
+        scores = np.linalg.norm(
+            gallery_embeddings - query_feature,
+            axis=1
+        )
+
+        # Lower distance = more similar
+        ranked_indices = np.argsort(scores)[:top_k]
+
+        score_name = "Distance"
+
+    else:
+
+        raise ValueError("Similarity method tidak dikenali.")
 
     results = []
 
@@ -520,7 +486,7 @@ def perform_retrieval(image, model_name, top_k):
             "Rank": rank,
             "Filename": filename,
             "Label": label,
-            "Similarity": float(similarities[idx])
+            score_name: float(scores[idx])
         })
 
     return results
@@ -700,7 +666,7 @@ components.html("""
         <div class="hero-description">
             Discover visually similar chest X-ray images
             using deep learning feature extraction and
-            cosine similarity.
+            similarity measurement.
         </div>
 
         <div class="hero-tag">
@@ -767,7 +733,7 @@ st.markdown(
 
 st.markdown(
     '<div class="section-description">'
-    'Choose the feature extractor and the number of similar images to retrieve.'
+    'Choose the feature extractor, similarity method, and number of results.'
     '</div>',
     unsafe_allow_html=True
 )
@@ -775,7 +741,7 @@ st.markdown(
 with st.container(border=True):
 
     settings_col1, settings_col2, settings_col3 = st.columns(
-        [1.2, 1, 1.2],
+        [1.2, 1.2, 1],
         gap="medium"
     )
 
@@ -790,6 +756,15 @@ with st.container(border=True):
 
     with settings_col2:
 
+        similarity_method = st.selectbox(
+            "Similarity Method",
+            ["Cosine Similarity", "Euclidean Distance"],
+            index=0,
+            key="similarity_method"
+        )
+
+    with settings_col3:
+
         top_k = st.selectbox(
             "Number of Results",
             [5, 10],
@@ -797,22 +772,11 @@ with st.container(border=True):
             key="selected_top_k"
         )
 
-    with settings_col3:
-
-        st.markdown(
-            "<div style='height:27px'></div>",
-            unsafe_allow_html=True
-        )
-
-        st.markdown("**Similarity Method**")
-
-        st.info("Cosine Similarity", icon="🔎")
-
     st.divider()
 
     st.markdown(
         f"**Current Configuration:** {selected_model} · "
-        f"Top-{top_k} Results · Cosine Similarity"
+        f"{similarity_method} · Top-{top_k} Results"
     )
 
 
@@ -889,7 +853,6 @@ with preview_col:
         if uploaded_image is not None:
 
             preview_image = uploaded_image.copy()
-
             preview_image.thumbnail((320, 320))
 
             image_left, image_center, image_right = st.columns(
@@ -983,7 +946,8 @@ if uploaded_file is not None and uploaded_image is not None:
     current_signature = (
         image_hash,
         selected_model,
-        top_k
+        top_k,
+        similarity_method
     )
 
 
@@ -994,13 +958,15 @@ if run_button and uploaded_image is not None:
         start_time = time.time()
 
         with st.spinner(
-            f"Searching similar images using {selected_model}..."
+            f"Searching similar images using {selected_model} "
+            f"and {similarity_method}..."
         ):
 
             retrieval_results = perform_retrieval(
                 uploaded_image,
                 selected_model,
-                top_k
+                top_k,
+                similarity_method
             )
 
         elapsed_time = time.time() - start_time
@@ -1016,6 +982,9 @@ if run_button and uploaded_image is not None:
         )
 
     except Exception as error:
+
+        st.session_state["retrieval_results"] = None
+        st.session_state["retrieval_signature"] = None
 
         st.error(
             f"An error occurred during retrieval: {error}"
@@ -1035,6 +1004,12 @@ if (
     results = st.session_state["retrieval_results"]
 
     retrieval_time = st.session_state["retrieval_time"]
+
+    score_column = (
+        "Similarity"
+        if similarity_method == "Cosine Similarity"
+        else "Distance"
+    )
 
     st.markdown("---")
 
@@ -1117,8 +1092,33 @@ if (
                             filename
                         )
 
-                        st.image(
+                        # Make all result images square without cropping.
+                        display_image = ImageOps.contain(
                             gallery_image,
+                            (300, 300)
+                        )
+
+                        square_image = Image.new(
+                            "RGB",
+                            (300, 300),
+                            (245, 242, 241)
+                        )
+
+                        x_position = (
+                            300 - display_image.width
+                        ) // 2
+
+                        y_position = (
+                            300 - display_image.height
+                        ) // 2
+
+                        square_image.paste(
+                            display_image,
+                            (x_position, y_position)
+                        )
+
+                        st.image(
+                            square_image,
                             use_container_width=True
                         )
 
@@ -1142,10 +1142,26 @@ if (
 
                         st.info(label)
 
-                    # SIMILARITY SCORE
+                    # SIMILARITY OR DISTANCE SCORE
+
+                    if score_column == "Similarity":
+
+                        score_text = (
+                            f"{result[score_column] * 100:.2f}%"
+                        )
+
+                        score_label = "Similarity"
+
+                    else:
+
+                        score_text = (
+                            f"{result[score_column]:.4f}"
+                        )
+
+                        score_label = "Euclidean Distance"
 
                     st.markdown(
-                        f"**Similarity: {result['Similarity'] * 100:.2f}%**"
+                        f"**{score_label}: {score_text}**"
                     )
 
                     # IMAGE FILENAME
@@ -1164,15 +1180,25 @@ if (
 
     results_df = pd.DataFrame(results)
 
-    results_df["Similarity"] = (
-        results_df["Similarity"] * 100
-    ).round(2)
+    if score_column == "Similarity":
 
-    results_df = results_df.rename(
-        columns={
-            "Similarity": "Similarity (%)"
-        }
-    )
+        results_df["Similarity (%)"] = (
+            results_df["Similarity"] * 100
+        ).round(2)
+
+        results_df = results_df.drop(
+            columns=["Similarity"]
+        )
+
+    else:
+
+        results_df["Euclidean Distance"] = (
+            results_df["Distance"]
+        ).round(4)
+
+        results_df = results_df.drop(
+            columns=["Distance"]
+        )
 
     st.dataframe(
         results_df,
@@ -1202,13 +1228,27 @@ if (
     # DISCLAIMER
     # =====================================================
 
-    st.markdown("""
+    if similarity_method == "Cosine Similarity":
+
+        method_explanation = (
+            "Higher cosine similarity values indicate "
+            "greater feature similarity."
+        )
+
+    else:
+
+        method_explanation = (
+            "Lower Euclidean distance values indicate "
+            "greater feature similarity."
+        )
+
+    st.markdown(f"""
     <div class="info-box">
         <strong>Important note:</strong>
-        Similarity scores represent the visual similarity
-        between the uploaded image and gallery images based
-        on extracted features. They do not represent a
-        medical diagnosis or disease probability.
+        {method_explanation}
+        These measurements represent visual feature similarity
+        between images. They do not represent a medical diagnosis
+        or disease probability.
     </div>
     """, unsafe_allow_html=True)
 
