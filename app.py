@@ -5,7 +5,6 @@ import tensorflow as tf
 import numpy as np
 import pandas as pd
 import hashlib
-import html
 import os
 
 from io import BytesIO
@@ -15,7 +14,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 
 # =========================================================
-# 1. PAGE CONFIGURATION
+# 1. KONFIGURASI HALAMAN
 # =========================================================
 
 st.set_page_config(
@@ -27,7 +26,7 @@ st.set_page_config(
 
 
 # =========================================================
-# 2. CONFIGURATION
+# 2. KONFIGURASI DATA
 # =========================================================
 
 HF_REPO_ID = "dhifasalsa/chest-xray-retrieval-gallery"
@@ -57,13 +56,9 @@ GALLERY_TOTAL = 5217
 NORMAL_TOTAL = 1341
 PNEUMONIA_TOTAL = 3876
 
-MODEL_TOTAL = 3
-
-CLASS_NAMES = ["NORMAL", "PNEUMONIA"]
-
 
 # =========================================================
-# 3. CUSTOM CSS
+# 3. CSS TAMPILAN
 # =========================================================
 
 st.markdown("""
@@ -79,15 +74,13 @@ html, body, [class*="css"] {
     background: #F8F6F5;
 }
 
-/* Main layout */
-
 .block-container {
     padding-top: 1.5rem;
     padding-bottom: 2rem;
     max-width: 1500px;
 }
 
-/* Sidebar */
+/* SIDEBAR */
 
 section[data-testid="stSidebar"] {
     background: #FFFFFF;
@@ -110,7 +103,6 @@ section[data-testid="stSidebar"] .block-container {
     font-size: 10px;
     letter-spacing: 1.5px;
     font-weight: 700;
-    margin-top: -5px;
 }
 
 .sidebar-section {
@@ -121,8 +113,6 @@ section[data-testid="stSidebar"] .block-container {
     margin-top: 25px;
     margin-bottom: 8px;
 }
-
-/* Sidebar navigation */
 
 section[data-testid="stSidebar"] div[role="radiogroup"] {
     gap: 7px;
@@ -143,7 +133,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     border-left: 3px solid #761F36;
 }
 
-/* Headings */
+/* JUDUL */
 
 .section-title {
     color: #761F36;
@@ -158,7 +148,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     margin-bottom: 20px;
 }
 
-/* Metric cards */
+/* KARTU STATISTIK */
 
 .metric-card {
     background: #FFFFFF;
@@ -189,37 +179,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     margin-top: 3px;
 }
 
-/* General cards */
-
-.info-card {
-    background: #FFFFFF;
-    border: 1px solid #EEE6E6;
-    border-radius: 12px;
-    padding: 18px;
-    height: 100%;
-}
-
-.info-card-title {
-    color: #761F36;
-    font-size: 14px;
-    font-weight: 800;
-    margin-bottom: 8px;
-}
-
-.info-card-text {
-    color: #76696D;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-/* Retrieval cards */
-
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #EAE2E3;
-    border-radius: 12px;
-}
-
-/* Buttons */
+/* TOMBOL */
 
 .stButton > button {
     background: #761F36 !important;
@@ -242,8 +202,6 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     color: #FFFFFF !important;
 }
 
-/* Download */
-
 .stDownloadButton > button {
     background: #F2C94C !important;
     color: #5E162A !important;
@@ -252,7 +210,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     font-weight: 800 !important;
 }
 
-/* Inputs */
+/* INPUT */
 
 .stSelectbox label,
 .stSlider label,
@@ -262,13 +220,14 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     font-size: 12px !important;
 }
 
-/* Divider */
+/* KARTU */
 
-hr {
+div[data-testid="stVerticalBlockBorderWrapper"] {
     border-color: #EAE2E3;
+    border-radius: 12px;
 }
 
-/* Result labels */
+/* LABEL HASIL */
 
 .result-normal {
     background: #E7F3EA;
@@ -290,7 +249,7 @@ hr {
     display: inline-block;
 }
 
-/* Footer */
+/* FOOTER */
 
 .footer {
     text-align: center;
@@ -299,12 +258,16 @@ hr {
     padding: 20px 0 5px 0;
 }
 
+hr {
+    border-color: #EAE2E3;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 4. HERO COMPONENT
+# 4. HERO
 # =========================================================
 
 def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
@@ -314,10 +277,10 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
         background: linear-gradient(115deg, #5E162A 0%, #761F36 65%, #91364D 100%);
         padding: 30px 34px;
         border-radius: 16px;
+        min-height: 155px;
+        font-family: Arial, sans-serif;
         position: relative;
         overflow: hidden;
-        min-height: 165px;
-        font-family: Arial, sans-serif;
     ">
 
         <div style="
@@ -327,16 +290,16 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
             letter-spacing: 2px;
             margin-bottom: 12px;
         ">
-            {html.escape(eyebrow)}
+            {eyebrow}
         </div>
 
         <div style="
             color: white;
-            font-size: 30px;
+            font-size: 29px;
             font-weight: 800;
             margin-bottom: 9px;
         ">
-            {html.escape(title)}
+            {title}
         </div>
 
         <div style="
@@ -345,7 +308,7 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
             max-width: 680px;
             line-height: 1.7;
         ">
-            {html.escape(subtitle)}
+            {subtitle}
         </div>
 
         <div style="
@@ -372,21 +335,19 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
     </div>
     """
 
-    components.html(hero_html, height=185)
+    components.html(hero_html, height=175)
 
 
 # =========================================================
-# 5. HELPER COMPONENTS
+# 5. KOMPONEN TAMPILAN
 # =========================================================
 
 def show_section_title(title, description=""):
 
     st.markdown(
         f"""
-        <div class="section-title">{html.escape(title)}</div>
-        <div class="section-description">
-            {html.escape(description)}
-        </div>
+        <div class="section-title">{title}</div>
+        <div class="section-description">{description}</div>
         """,
         unsafe_allow_html=True
     )
@@ -397,22 +358,9 @@ def metric_card(label, value, note=""):
     st.markdown(
         f"""
         <div class="metric-card">
-            <div class="metric-label">{html.escape(str(label))}</div>
-            <div class="metric-value">{html.escape(str(value))}</div>
-            <div class="metric-note">{html.escape(str(note))}</div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-def info_card(title, description):
-
-    st.markdown(
-        f"""
-        <div class="info-card">
-            <div class="info-card-title">{html.escape(title)}</div>
-            <div class="info-card-text">{html.escape(description)}</div>
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{value}</div>
+            <div class="metric-note">{note}</div>
         </div>
         """,
         unsafe_allow_html=True
@@ -420,7 +368,7 @@ def info_card(title, description):
 
 
 # =========================================================
-# 6. MODEL AND DATA LOADING
+# 6. MEMUAT MODEL DAN DATA
 # =========================================================
 
 @st.cache_resource(show_spinner=False)
@@ -432,12 +380,10 @@ def load_model(model_name):
         repo_type=HF_REPO_TYPE
     )
 
-    model = tf.keras.models.load_model(
+    return tf.keras.models.load_model(
         model_path,
         compile=False
     )
-
-    return model
 
 
 @st.cache_data(show_spinner=False)
@@ -494,7 +440,7 @@ def load_experiment_csv(filename):
 
 
 # =========================================================
-# 7. IMAGE PREPROCESSING
+# 7. PREPROCESSING GAMBAR
 # =========================================================
 
 def preprocess_image(image, model_name):
@@ -528,7 +474,7 @@ def preprocess_image(image, model_name):
 
 
 # =========================================================
-# 8. FEATURE EXTRACTION
+# 8. EKSTRAKSI FITUR
 # =========================================================
 
 def extract_feature(image, model_name):
@@ -549,7 +495,7 @@ def extract_feature(image, model_name):
 
 
 # =========================================================
-# 9. IMAGE RETRIEVAL
+# 9. PROSES RETRIEVAL
 # =========================================================
 
 def perform_retrieval(
@@ -559,7 +505,6 @@ def perform_retrieval(
     similarity_method
 ):
 
-    model = load_model(model_name)
     gallery_embeddings = load_embeddings(model_name)
     gallery_index = load_gallery_index()
 
@@ -577,7 +522,7 @@ def perform_retrieval(
     if gallery_embeddings.shape[1] != query_feature.shape[1]:
 
         raise ValueError(
-            "Dimensi query feature tidak sesuai dengan gallery embedding."
+            "Dimensi fitur query tidak sesuai dengan embedding galeri."
         )
 
     if similarity_method == "Cosine Similarity":
@@ -611,12 +556,8 @@ def perform_retrieval(
 
         row = gallery_index.iloc[index]
 
-        relative_path = str(
-            row["relative_path"]
-        )
-
         filename = os.path.basename(
-            relative_path
+            str(row["relative_path"])
         )
 
         label = str(
@@ -634,7 +575,7 @@ def perform_retrieval(
 
 
 # =========================================================
-# 10. EXPERIMENT DATA HELPERS
+# 10. FUNGSI HASIL EKSPERIMEN
 # =========================================================
 
 def find_column(dataframe, keywords):
@@ -645,8 +586,9 @@ def find_column(dataframe, keywords):
 
         for keyword in keywords:
 
-            if keyword.lower().replace("_", "").replace(" ", "") in normalized:
+            target = keyword.lower().replace("_", "").replace(" ", "")
 
+            if target in normalized:
                 return column
 
     return None
@@ -700,14 +642,12 @@ def show_experiment_chart(
     dataframe,
     metric_keywords,
     chart_title,
-    y_label
+    description
 ):
 
     if dataframe is None or dataframe.empty:
 
-        st.info(
-            f"Data untuk {chart_title} belum tersedia."
-        )
+        st.info(f"Data {chart_title} belum tersedia.")
 
         return
 
@@ -719,7 +659,7 @@ def show_experiment_chart(
     if metric_column is None:
 
         st.info(
-            f"Kolom metrik untuk {chart_title} tidak ditemukan di CSV."
+            f"Kolom {chart_title} tidak ditemukan dalam file CSV."
         )
 
         return
@@ -742,9 +682,7 @@ def show_experiment_chart(
 
     if chart_data.empty:
 
-        st.info(
-            f"Belum ada nilai numerik untuk {chart_title}."
-        )
+        st.info(f"Belum ada data numerik untuk {chart_title}.")
 
         return
 
@@ -752,9 +690,7 @@ def show_experiment_chart(
         "Model_Normalized"
     )
 
-    st.markdown(
-        f"**{chart_title}**"
-    )
+    st.markdown(f"**{chart_title}**")
 
     st.bar_chart(
         chart_data,
@@ -762,11 +698,11 @@ def show_experiment_chart(
         color="#761F36"
     )
 
-    st.caption(y_label)
+    st.caption(description)
 
 
 # =========================================================
-# 11. SIDEBAR NAVIGATION
+# 11. SIDEBAR
 # =========================================================
 
 with st.sidebar:
@@ -782,14 +718,14 @@ with st.sidebar:
     )
 
     st.markdown(
-        '<div class="sidebar-section">MAIN MENU</div>',
+        '<div class="sidebar-section">MENU UTAMA</div>',
         unsafe_allow_html=True
     )
 
     page = st.radio(
-        "Navigation",
+        "Navigasi",
         [
-            "Dashboard",
+            "Beranda",
             "Image Retrieval",
             "Gallery Overview",
             "Experiment Results"
@@ -800,9 +736,7 @@ with st.sidebar:
     st.markdown("---")
 
     st.markdown(
-        """
-        <div class="sidebar-section">SYSTEM INFORMATION</div>
-        """,
+        '<div class="sidebar-section">INFORMASI SISTEM</div>',
         unsafe_allow_html=True
     )
 
@@ -832,160 +766,208 @@ with st.sidebar:
 
 
 # =========================================================
-# 12. DASHBOARD PAGE
+# 12. BERANDA
 # =========================================================
 
-if page == "Dashboard":
+if page == "Beranda":
 
     show_hero(
-        "Chest X-Ray Image Retrieval",
-        "A visual similarity-based retrieval platform for exploring chest X-ray images using deep learning feature extractors.",
-        "WELCOME TO RADIAL"
+        "Sistem Pencarian Gambar X-Ray",
+        "Platform pencarian gambar rontgen dada berdasarkan kemiripan fitur visual menggunakan metode deep learning.",
+        "SELAMAT DATANG DI RADIAL"
     )
 
     st.write("")
 
     show_section_title(
-        "System Overview",
-        "Overview of the image retrieval system and its dataset."
+        "Ringkasan Sistem",
+        "Informasi umum mengenai koleksi gambar dan model yang digunakan."
     )
 
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
         metric_card(
-            "TOTAL GALLERY IMAGES",
+            "TOTAL GAMBAR",
             f"{GALLERY_TOTAL:,}",
-            "Images available in gallery"
+            "Jumlah gambar dalam galeri"
         )
 
     with col2:
         metric_card(
-            "NORMAL IMAGES",
+            "GAMBAR NORMAL",
             f"{NORMAL_TOTAL:,}",
-            "Normal chest X-ray"
+            "Kelas NORMAL"
         )
 
     with col3:
         metric_card(
-            "PNEUMONIA IMAGES",
+            "GAMBAR PNEUMONIA",
             f"{PNEUMONIA_TOTAL:,}",
-            "Pneumonia chest X-ray"
+            "Kelas PNEUMONIA"
         )
 
     with col4:
         metric_card(
-            "FEATURE EXTRACTORS",
-            MODEL_TOTAL,
-            "Available deep learning models"
+            "MODEL EKSTRAKTOR",
+            "3",
+            "Model yang tersedia"
         )
 
     st.write("")
+
     show_section_title(
-        "About RADIAL",
-        "Understanding the platform and its main functions."
+        "Tentang RADIAL",
+        "Mengenal fungsi dan tujuan pengembangan sistem."
     )
 
-    left, right = st.columns([1.25, 1])
+    left, right = st.columns(2)
 
     with left:
 
-        info_card(
-            "What is RADIAL?",
-            "RADIAL is a chest X-ray image retrieval platform that finds visually similar images from a reference gallery. The system uses deep learning models to extract image features and compare them with stored gallery embeddings."
-        )
+        with st.container(border=True):
+
+            st.markdown("**Apa itu RADIAL?**")
+
+            st.write(
+                "RADIAL merupakan sistem pencarian gambar X-ray dada "
+                "yang digunakan untuk menemukan gambar lain dengan "
+                "karakteristik visual yang mirip berdasarkan fitur "
+                "yang diekstraksi menggunakan model deep learning."
+            )
 
     with right:
 
-        info_card(
-            "Purpose of the System",
-            "This platform supports image exploration and model comparison through visual similarity retrieval. The retrieval results are not intended to replace professional medical interpretation."
-        )
+        with st.container(border=True):
 
-    st.write("")
-    show_section_title(
-        "How It Works",
-        "The general workflow of the retrieval process."
-    )
+            st.markdown("**Tujuan Sistem**")
 
-    steps = st.columns(4)
-
-    step_data = [
-        ("01", "Upload Image", "Upload a chest X-ray image as a query."),
-        ("02", "Feature Extraction", "Extract image features using a selected model."),
-        ("03", "Similarity Comparison", "Compare query features with gallery embeddings."),
-        ("04", "View Results", "Display the most similar images.")
-    ]
-
-    for col, item in zip(steps, step_data):
-
-        with col:
-
-            st.markdown(
-                f"""
-                <div class="info-card">
-                    <div style="
-                        color:#F2C94C;
-                        font-size:25px;
-                        font-weight:800;
-                    ">{item[0]}</div>
-
-                    <div class="info-card-title">
-                        {item[1]}
-                    </div>
-
-                    <div class="info-card-text">
-                        {item[2]}
-                    </div>
-                </div>
-                """,
-                unsafe_allow_html=True
+            st.write(
+                "Sistem ini dikembangkan untuk membantu proses "
+                "penelusuran gambar X-ray dan membandingkan kinerja "
+                "beberapa model ekstraksi fitur dalam pencarian "
+                "gambar berdasarkan kemiripan visual."
             )
 
     st.write("")
+
     show_section_title(
-        "Available Feature Extractors",
-        "Three models are available for image feature extraction."
+        "Cara Kerja Sistem",
+        "Tahapan proses pencarian gambar pada RADIAL."
     )
 
-    model_cols = st.columns(3)
+    step1, step2, step3, step4 = st.columns(4)
 
-    model_descriptions = [
-        ("CNN", "Convolutional Neural Network", "128-dimensional embedding"),
-        ("MobileNetV2", "Lightweight convolutional architecture", "1280-dimensional embedding"),
-        ("DenseNet121", "Densely connected convolutional network", "1024-dimensional embedding")
-    ]
+    with step1:
 
-    for col, item in zip(model_cols, model_descriptions):
+        with st.container(border=True):
 
-        with col:
+            st.markdown("### 01")
 
-            info_card(
-                item[0],
-                f"{item[1]}. {item[2]}."
+            st.markdown("**Unggah Gambar**")
+
+            st.write(
+                "Masukkan gambar X-ray dada yang ingin digunakan "
+                "sebagai gambar pencarian."
             )
+
+    with step2:
+
+        with st.container(border=True):
+
+            st.markdown("### 02")
+
+            st.markdown("**Ekstraksi Fitur**")
+
+            st.write(
+                "Sistem mengambil fitur visual gambar menggunakan "
+                "model CNN, MobileNetV2, atau DenseNet121."
+            )
+
+    with step3:
+
+        with st.container(border=True):
+
+            st.markdown("### 03")
+
+            st.markdown("**Perhitungan Kemiripan**")
+
+            st.write(
+                "Fitur gambar dibandingkan dengan embedding "
+                "gambar yang tersimpan dalam galeri."
+            )
+
+    with step4:
+
+        with st.container(border=True):
+
+            st.markdown("### 04")
+
+            st.markdown("**Hasil Pencarian**")
+
+            st.write(
+                "Sistem menampilkan gambar-gambar dengan tingkat "
+                "kemiripan visual tertinggi."
+            )
+
+    st.write("")
+
+    show_section_title(
+        "Model Ekstraksi Fitur",
+        "Model deep learning yang tersedia pada sistem."
+    )
+
+    model1, model2, model3 = st.columns(3)
+
+    with model1:
+
+        with st.container(border=True):
+
+            st.markdown("**CNN**")
+
+            st.write("Dimensi embedding: 128")
+
+            st.caption("Convolutional Neural Network")
+
+    with model2:
+
+        with st.container(border=True):
+
+            st.markdown("**MobileNetV2**")
+
+            st.write("Dimensi embedding: 1280")
+
+            st.caption("Lightweight Convolutional Network")
+
+    with model3:
+
+        with st.container(border=True):
+
+            st.markdown("**DenseNet121**")
+
+            st.write("Dimensi embedding: 1024")
+
+            st.caption("Densely Connected Convolutional Network")
 
 
 # =========================================================
-# 13. IMAGE RETRIEVAL PAGE
+# 13. IMAGE RETRIEVAL
 # =========================================================
 
 elif page == "Image Retrieval":
 
     show_hero(
         "Image Retrieval",
-        "Upload a chest X-ray image and retrieve the most visually similar images from the gallery.",
-        "IMAGE SEARCH"
+        "Unggah gambar X-ray dada dan temukan gambar lain yang memiliki kemiripan visual dari galeri.",
+        "PENCARIAN GAMBAR"
     )
 
     st.write("")
 
     show_section_title(
-        "Custom Image Retrieval",
-        "Configure the retrieval process and upload your query image."
+        "Pengaturan Pencarian",
+        "Tentukan model, metode pengukuran, dan jumlah hasil pencarian."
     )
-
-    # Compact configuration area
 
     with st.container(border=True):
 
@@ -1001,7 +983,7 @@ elif page == "Image Retrieval":
         with config2:
 
             top_k = st.selectbox(
-                "Top-K Results",
+                "Jumlah Hasil (Top-K)",
                 [5, 10],
                 index=1
             )
@@ -1009,7 +991,7 @@ elif page == "Image Retrieval":
         with config3:
 
             similarity_method = st.selectbox(
-                "Similarity Method",
+                "Metode Similarity",
                 [
                     "Cosine Similarity",
                     "Euclidean Distance"
@@ -1017,64 +999,38 @@ elif page == "Image Retrieval":
             )
 
         st.caption(
-            "Cosine Similarity: higher values indicate greater similarity. "
-            "Euclidean Distance: lower values indicate greater similarity."
+            "Cosine Similarity: nilai lebih tinggi berarti lebih mirip. "
+            "Euclidean Distance: nilai lebih rendah berarti lebih mirip."
         )
 
     st.write("")
 
-    upload_col, preview_col = st.columns([1.05, 1])
+    upload_col, preview_col = st.columns([1, 1])
 
     with upload_col:
 
-        st.markdown(
-            "**Upload Query Image**"
-        )
+        st.markdown("**Unggah Gambar X-Ray**")
 
         uploaded_file = st.file_uploader(
-            "Choose a chest X-ray image",
+            "Pilih gambar",
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed"
         )
 
         if uploaded_file is None:
 
-            st.markdown(
-                """
-                <div style="
-                    border:1.5px dashed #D9C8CD;
-                    border-radius:12px;
-                    background:#FFFFFF;
-                    padding:25px 15px;
-                    text-align:center;
-                    color:#95868A;
-                ">
-                    <div style="
-                        font-size:27px;
-                        color:#761F36;
-                        margin-bottom:8px;
-                    ">＋</div>
+            with st.container(border=True):
 
-                    <div style="
-                        font-size:13px;
-                        font-weight:700;
-                        color:#761F36;
-                    ">No image selected</div>
+                st.markdown("**Belum ada gambar dipilih**")
 
-                    <div style="
-                        font-size:11px;
-                        margin-top:5px;
-                    ">Upload a JPG or PNG image to begin.</div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+                st.caption(
+                    "Pilih gambar X-ray berformat JPG, JPEG, atau PNG "
+                    "untuk memulai pencarian."
+                )
 
     with preview_col:
 
-        st.markdown(
-            "**Query Image Preview**"
-        )
+        st.markdown("**Pratinjau Gambar**")
 
         if uploaded_file is not None:
 
@@ -1084,52 +1040,36 @@ elif page == "Image Retrieval":
 
             preview_image = query_image.copy()
 
-            preview_image.thumbnail((320, 320))
+            preview_image.thumbnail((260, 260))
 
             st.image(
                 preview_image,
-                width=300
+                width=260
             )
 
         else:
 
-            st.markdown(
-                """
-                <div style="
-                    height:150px;
-                    border:1px solid #EEE6E6;
-                    border-radius:12px;
-                    background:#FFFFFF;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    color:#A39498;
-                    font-size:12px;
-                ">
-                    Image preview will appear here
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+            with st.container(border=True):
+
+                st.caption(
+                    "Pratinjau gambar akan muncul di sini setelah "
+                    "gambar berhasil diunggah."
+                )
 
     st.write("")
 
-    find_col, clear_col = st.columns([1, 5])
+    find_clicked = st.button(
+        "Find Similar Images",
+        use_container_width=True
+    )
 
-    with find_col:
+    if "retrieval_results" not in st.session_state:
+        st.session_state.retrieval_results = None
 
-        find_clicked = st.button(
-            "Find Similar Images",
-            use_container_width=True
-        )
+    if "retrieval_signature" not in st.session_state:
+        st.session_state.retrieval_signature = None
 
     if uploaded_file is not None:
-
-        if "retrieval_results" not in st.session_state:
-            st.session_state.retrieval_results = None
-
-        if "retrieval_signature" not in st.session_state:
-            st.session_state.retrieval_signature = None
 
         image_bytes = uploaded_file.getvalue()
 
@@ -1156,7 +1096,7 @@ elif page == "Image Retrieval":
             try:
 
                 with st.spinner(
-                    "Extracting features and searching the gallery..."
+                    "Sedang mengekstraksi fitur dan mencari gambar..."
                 ):
 
                     query_image = Image.open(
@@ -1177,7 +1117,7 @@ elif page == "Image Retrieval":
             except Exception as error:
 
                 st.error(
-                    f"Retrieval failed: {error}"
+                    f"Proses pencarian gagal: {error}"
                 )
 
         results = st.session_state.retrieval_results
@@ -1187,38 +1127,37 @@ elif page == "Image Retrieval":
             st.write("")
 
             show_section_title(
-                "Retrieval Results",
-                f"Showing the top {len(results)} visually similar images."
+                "Hasil Pencarian",
+                f"Menampilkan {len(results)} gambar dengan kemiripan visual tertinggi."
             )
-
-            # Summary information
 
             result_col1, result_col2, result_col3 = st.columns(3)
 
             with result_col1:
+
                 metric_card(
-                    "FEATURE EXTRACTOR",
+                    "MODEL",
                     selected_model,
-                    "Selected model"
+                    "Model ekstraksi fitur"
                 )
 
             with result_col2:
+
                 metric_card(
-                    "SIMILARITY METHOD",
+                    "METODE",
                     "Cosine" if similarity_method == "Cosine Similarity" else "Euclidean",
                     similarity_method
                 )
 
             with result_col3:
+
                 metric_card(
-                    "RETRIEVED IMAGES",
+                    "JUMLAH HASIL",
                     len(results),
-                    "Top-K results"
+                    "Gambar ditemukan"
                 )
 
             st.write("")
-
-            # Results displayed in five columns
 
             for start in range(0, len(results), 5):
 
@@ -1242,35 +1181,33 @@ elif page == "Image Retrieval":
                                     result["Filename"]
                                 )
 
-                                square_image = ImageOps.contain(
+                                contained_image = ImageOps.contain(
                                     gallery_image,
-                                    (220, 220)
+                                    (190, 190)
                                 )
 
-                                canvas = Image.new(
+                                square_image = Image.new(
                                     "RGB",
-                                    (220, 220),
+                                    (190, 190),
                                     (245, 242, 241)
                                 )
 
-                                x = (220 - square_image.width) // 2
-                                y = (220 - square_image.height) // 2
+                                x = (190 - contained_image.width) // 2
+                                y = (190 - contained_image.height) // 2
 
-                                canvas.paste(
-                                    square_image,
+                                square_image.paste(
+                                    contained_image,
                                     (x, y)
                                 )
 
                                 st.image(
-                                    canvas,
-                                    width=220
+                                    square_image,
+                                    width=190
                                 )
 
                             except Exception:
 
-                                st.warning(
-                                    "Image unavailable"
-                                )
+                                st.warning("Gambar tidak tersedia.")
 
                             if result["Label"] == "NORMAL":
 
@@ -1287,23 +1224,13 @@ elif page == "Image Retrieval":
                                 )
 
                             st.markdown(
-                                f"""
-                                <div style="
-                                    color:#761F36;
-                                    font-size:12px;
-                                    font-weight:800;
-                                    margin-top:9px;
-                                ">
-                                    Rank #{result["Rank"]}
-                                </div>
-                                """,
-                                unsafe_allow_html=True
+                                f"**Peringkat #{result['Rank']}**"
                             )
 
                             if similarity_method == "Cosine Similarity":
 
                                 score_text = (
-                                    f'{result["Similarity"] * 100:.2f}%'
+                                    f"{result['Similarity'] * 100:.2f}%"
                                 )
 
                                 score_label = "Similarity"
@@ -1311,46 +1238,24 @@ elif page == "Image Retrieval":
                             else:
 
                                 score_text = (
-                                    f'{result["Distance"]:.4f}'
+                                    f"{result['Distance']:.4f}"
                                 )
 
                                 score_label = "Distance"
 
-                            st.markdown(
-                                f"""
-                                <div style="
-                                    font-size:12px;
-                                    font-weight:700;
-                                    color:#51464A;
-                                    margin-top:5px;
-                                ">
-                                    {score_label}: {score_text}
-                                </div>
-                                """,
-                                unsafe_allow_html=True
+                            st.caption(
+                                f"{score_label}: {score_text}"
                             )
 
-                            st.markdown(
-                                f"""
-                                <div style="
-                                    font-size:10px;
-                                    color:#96898D;
-                                    margin-top:7px;
-                                    overflow-wrap:anywhere;
-                                    min-height:32px;
-                                ">
-                                    {html.escape(result["Filename"])}
-                                </div>
-                                """,
-                                unsafe_allow_html=True
+                            st.caption(
+                                result["Filename"]
                             )
-
-            # Results table
 
             st.write("")
+
             show_section_title(
-                "Retrieval Summary",
-                "Detailed information for each retrieved image."
+                "Ringkasan Hasil",
+                "Informasi lengkap gambar yang berhasil ditemukan."
             )
 
             results_df = pd.DataFrame(results)
@@ -1382,7 +1287,7 @@ elif page == "Image Retrieval":
             ).encode("utf-8")
 
             st.download_button(
-                "Download Retrieval Results",
+                "Unduh Hasil Pencarian",
                 data=csv_data,
                 file_name="radial_retrieval_results.csv",
                 mime="text/csv"
@@ -1390,133 +1295,127 @@ elif page == "Image Retrieval":
 
     else:
 
-        st.info(
-            "Upload an image first to start the retrieval process."
-        )
+        if find_clicked:
+
+            st.warning(
+                "Silakan unggah gambar terlebih dahulu."
+            )
 
     st.write("")
 
-    st.markdown(
-        """
-        <div style="
-            background:#FFF7DE;
-            border-left:4px solid #F2C94C;
-            padding:13px 16px;
-            border-radius:8px;
-            color:#78632B;
-            font-size:11px;
-            line-height:1.7;
-        ">
-            <b>Important Notice</b><br>
-            RADIAL retrieves images based on visual feature similarity.
-            Similarity scores do not represent diagnostic confidence
-            and should not be interpreted as a medical diagnosis.
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    with st.container(border=True):
+
+        st.markdown("**Catatan Penggunaan**")
+
+        st.caption(
+            "Hasil pencarian menunjukkan kemiripan fitur visual "
+            "antara gambar yang diunggah dan gambar dalam galeri. "
+            "Nilai similarity bukan tingkat keyakinan diagnosis "
+            "dan tidak menggantikan interpretasi tenaga medis."
+        )
 
 
 # =========================================================
-# 14. GALLERY OVERVIEW PAGE
+# 14. GALLERY OVERVIEW
 # =========================================================
 
 elif page == "Gallery Overview":
 
     show_hero(
         "Gallery Overview",
-        "Explore the chest X-ray image collection used as the reference gallery for the retrieval system.",
-        "DATASET INFORMATION"
+        "Informasi dan distribusi koleksi gambar X-ray yang digunakan sebagai galeri referensi sistem.",
+        "INFORMASI DATASET"
     )
 
     st.write("")
 
     show_section_title(
-        "Gallery Statistics",
-        "Overview of the image collection."
+        "Statistik Galeri",
+        "Ringkasan jumlah gambar berdasarkan kelas."
     )
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
+
         metric_card(
-            "TOTAL IMAGES",
+            "TOTAL GAMBAR",
             f"{GALLERY_TOTAL:,}",
-            "Reference gallery"
+            "Jumlah seluruh gambar"
         )
 
     with col2:
+
         metric_card(
             "NORMAL",
             f"{NORMAL_TOTAL:,}",
-            "Normal class"
+            "Kelas NORMAL"
         )
 
     with col3:
+
         metric_card(
             "PNEUMONIA",
             f"{PNEUMONIA_TOTAL:,}",
-            "Pneumonia class"
+            "Kelas PNEUMONIA"
         )
 
     st.write("")
 
     show_section_title(
-        "Class Distribution",
-        "Distribution of images in the gallery dataset."
+        "Distribusi Kelas",
+        "Perbandingan jumlah gambar pada setiap kelas."
     )
 
     distribution_df = pd.DataFrame({
-        "Class": ["NORMAL", "PNEUMONIA"],
-        "Images": [NORMAL_TOTAL, PNEUMONIA_TOTAL]
+        "Kelas": ["NORMAL", "PNEUMONIA"],
+        "Jumlah Gambar": [NORMAL_TOTAL, PNEUMONIA_TOTAL]
     })
 
-    chart_col, detail_col = st.columns([1.3, 1])
+    chart_col, detail_col = st.columns([1.2, 1])
 
     with chart_col:
 
         st.bar_chart(
-            distribution_df.set_index("Class"),
+            distribution_df.set_index("Kelas"),
             color="#761F36"
         )
 
     with detail_col:
 
         normal_percentage = NORMAL_TOTAL / GALLERY_TOTAL * 100
+
         pneumonia_percentage = PNEUMONIA_TOTAL / GALLERY_TOTAL * 100
 
-        st.markdown(
-            f"""
-            <div class="info-card">
-                <div class="info-card-title">NORMAL</div>
-                <div style="
-                    color:#34764A;
-                    font-size:25px;
-                    font-weight:800;
-                ">{normal_percentage:.2f}%</div>
-                <div class="info-card-text">
-                    {NORMAL_TOTAL:,} images
-                </div>
-                <hr>
-                <div class="info-card-title">PNEUMONIA</div>
-                <div style="
-                    color:#B66B31;
-                    font-size:25px;
-                    font-weight:800;
-                ">{pneumonia_percentage:.2f}%</div>
-                <div class="info-card-text">
-                    {PNEUMONIA_TOTAL:,} images
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+        with st.container(border=True):
+
+            st.markdown("**NORMAL**")
+
+            st.subheader(
+                f"{normal_percentage:.2f}%"
+            )
+
+            st.caption(
+                f"{NORMAL_TOTAL:,} gambar"
+            )
+
+            st.divider()
+
+            st.markdown("**PNEUMONIA**")
+
+            st.subheader(
+                f"{pneumonia_percentage:.2f}%"
+            )
+
+            st.caption(
+                f"{PNEUMONIA_TOTAL:,} gambar"
+            )
 
     st.write("")
 
     show_section_title(
-        "Gallery Image Samples",
-        "Examples of images stored in the reference gallery."
+        "Contoh Gambar Galeri",
+        "Contoh gambar dari masing-masing kelas dalam dataset."
     )
 
     sample_cols = st.columns(2)
@@ -1535,12 +1434,10 @@ elif page == "Gallery Overview":
 
             with st.container(border=True):
 
-                st.markdown(
-                    f"**{label}**"
-                )
+                st.markdown(f"**{label}**")
 
                 st.caption(
-                    f"{count:,} images in gallery"
+                    f"{count:,} gambar dalam galeri"
                 )
 
                 try:
@@ -1564,9 +1461,11 @@ elif page == "Gallery Overview":
                             sample_filename
                         )
 
+                        # Ukuran gambar diperkecil
+
                         st.image(
                             sample_image,
-                            use_container_width=True
+                            width=180
                         )
 
                         st.caption(
@@ -1576,56 +1475,61 @@ elif page == "Gallery Overview":
                     else:
 
                         st.info(
-                            "No sample image found."
+                            "Contoh gambar tidak ditemukan."
                         )
 
                 except Exception as error:
 
                     st.info(
-                        f"Gallery sample could not be loaded: {error}"
+                        f"Gambar belum dapat dimuat: {error}"
                     )
 
     st.write("")
 
     show_section_title(
-        "Dataset Information",
-        "Technical information about the gallery."
+        "Informasi Dataset",
+        "Struktur penyimpanan gambar yang digunakan sistem."
     )
 
-    info_card(
-        "Gallery Structure",
-        "The gallery contains NORMAL and PNEUMONIA chest X-ray images. Each image is indexed through gallery_index.csv and has a corresponding feature embedding for each available feature extractor."
-    )
+    with st.container(border=True):
+
+        st.markdown("**Struktur Galeri**")
+
+        st.write(
+            "Galeri terdiri dari dua kelas, yaitu NORMAL dan "
+            "PNEUMONIA. Setiap gambar memiliki informasi indeks "
+            "pada gallery_index.csv dan embedding fitur yang "
+            "dihasilkan oleh masing-masing model."
+        )
 
 
 # =========================================================
-# 15. EXPERIMENT RESULTS PAGE
+# 15. EXPERIMENT RESULTS
 # =========================================================
 
 elif page == "Experiment Results":
 
     show_hero(
         "Experiment Results",
-        "Explore the experimental evaluation and performance comparison of CNN, MobileNetV2, and DenseNet121.",
-        "MODEL EVALUATION"
+        "Visualisasi dan perbandingan hasil evaluasi model CNN, MobileNetV2, dan DenseNet121.",
+        "HASIL EKSPERIMEN"
     )
 
     st.write("")
 
     show_section_title(
-        "Experimental Overview",
-        "Performance comparison based on the experiment result files."
+        "Ringkasan Eksperimen",
+        "Perbandingan performa model berdasarkan hasil evaluasi."
     )
 
     st.info(
-        "The charts on this page use CSV experiment results stored in the Hugging Face dataset repository. Values are not generated or estimated by the dashboard."
+        "Grafik dan tabel pada halaman ini menggunakan data CSV "
+        "hasil eksperimen yang tersimpan di Hugging Face."
     )
-
-    # Load experiment data
 
     experiment_data = {}
 
-    with st.spinner("Loading experiment result files..."):
+    with st.spinner("Memuat data hasil eksperimen..."):
 
         for title, filename in EXPERIMENT_FILES.items():
 
@@ -1639,10 +1543,8 @@ elif page == "Experiment Results":
 
                 experiment_data[title] = None
 
-    # File status
-
     with st.expander(
-        "Experiment file status",
+        "Status File Eksperimen",
         expanded=False
     ):
 
@@ -1651,20 +1553,16 @@ elif page == "Experiment Results":
             if experiment_data[title] is not None:
 
                 st.success(
-                    f"{title}: successfully loaded"
+                    f"{title}: berhasil dimuat"
                 )
 
             else:
 
                 st.warning(
-                    f"{title}: file not found or could not be loaded"
+                    f"{title}: file belum ditemukan atau gagal dimuat"
                 )
 
-                st.caption(
-                    filename
-                )
-
-    # Select main source
+                st.caption(filename)
 
     main_data = experiment_data["Hasil Utama"]
 
@@ -1678,11 +1576,9 @@ elif page == "Experiment Results":
 
     st.write("")
 
-    # Model comparison
-
     show_section_title(
-        "Model Performance Comparison",
-        "Compare retrieval evaluation metrics across the three feature extractors."
+        "Perbandingan Kinerja Model",
+        "Perbandingan nilai metrik evaluasi pada setiap model."
     )
 
     if prepared_data is not None:
@@ -1695,7 +1591,7 @@ elif page == "Experiment Results":
                 prepared_data,
                 ["precision@10", "precision_at_10", "p@10"],
                 "Precision@10",
-                "Higher values indicate better precision among the top 10 retrieved images."
+                "Nilai lebih tinggi menunjukkan ketepatan hasil pencarian yang lebih baik."
             )
 
         with metric_col2:
@@ -1704,7 +1600,7 @@ elif page == "Experiment Results":
                 prepared_data,
                 ["map@10", "map_at_10", "mean_average_precision"],
                 "mAP@10",
-                "Higher values indicate better ranking quality."
+                "Nilai lebih tinggi menunjukkan kualitas pemeringkatan yang lebih baik."
             )
 
         st.write("")
@@ -1717,7 +1613,7 @@ elif page == "Experiment Results":
                 prepared_data,
                 ["recall@10", "recall_at_10", "r@10"],
                 "Recall@10",
-                "Higher values indicate better retrieval coverage."
+                "Menunjukkan cakupan gambar relevan dalam hasil pencarian."
             )
 
         with metric_col4:
@@ -1726,14 +1622,14 @@ elif page == "Experiment Results":
                 prepared_data,
                 ["ndcg@10", "ndcg_at_10"],
                 "NDCG@10",
-                "Higher values indicate better ranking quality."
+                "Menunjukkan kualitas urutan hasil pencarian."
             )
 
         st.write("")
 
         show_section_title(
-            "Experiment Data Table",
-            "Raw experiment data used in the comparison."
+            "Tabel Hasil Eksperimen",
+            "Data yang digunakan dalam perbandingan model."
         )
 
         st.dataframe(
@@ -1745,10 +1641,9 @@ elif page == "Experiment Results":
     else:
 
         st.warning(
-            "The main experiment CSV has not been loaded or its model column could not be identified. Check the experiment file path and column names in the repository."
+            "Data utama belum berhasil dimuat atau kolom nama model "
+            "belum dapat dikenali. Periksa lokasi file dan nama kolom CSV."
         )
-
-    # All metrics data
 
     all_metrics_data = experiment_data["Semua Metrik"]
 
@@ -1757,7 +1652,7 @@ elif page == "Experiment Results":
         st.write("")
 
         with st.expander(
-            "View all experiment metrics",
+            "Lihat Seluruh Metrik Eksperimen",
             expanded=False
         ):
 
@@ -1772,13 +1667,11 @@ elif page == "Experiment Results":
             ).encode("utf-8")
 
             st.download_button(
-                "Download All Metrics",
+                "Unduh Seluruh Metrik",
                 data=csv_data,
                 file_name="radial_all_experiment_metrics.csv",
                 mime="text/csv"
             )
-
-    # Top 10 retrieval examples
 
     top10_data = experiment_data["Top 10 Retrieval"]
 
@@ -1787,8 +1680,8 @@ elif page == "Experiment Results":
         st.write("")
 
         show_section_title(
-            "Top 10 Retrieval Examples",
-            "Detailed records of retrieved images from the experiment."
+            "Contoh Hasil Top 10 Retrieval",
+            "Rincian hasil pencarian gambar dari eksperimen."
         )
 
         st.dataframe(
@@ -1802,61 +1695,57 @@ elif page == "Experiment Results":
         ).encode("utf-8")
 
         st.download_button(
-            "Download Top 10 Retrieval Data",
+            "Unduh Data Top 10 Retrieval",
             data=csv_data,
             file_name="radial_top10_retrieval.csv",
             mime="text/csv"
         )
 
-    # Model information
-
     st.write("")
 
     show_section_title(
-        "Evaluated Feature Extractors",
-        "Models included in the experiment."
+        "Model yang Dievaluasi",
+        "Model ekstraksi fitur yang digunakan dalam penelitian."
     )
 
-    model_cols = st.columns(3)
+    model1, model2, model3 = st.columns(3)
 
-    model_details = [
-        ("CNN", "128 dimensions"),
-        ("MobileNetV2", "1280 dimensions"),
-        ("DenseNet121", "1024 dimensions")
-    ]
+    with model1:
 
-    for col, item in zip(
-        model_cols,
-        model_details
-    ):
+        with st.container(border=True):
 
-        with col:
+            st.markdown("**CNN**")
 
-            info_card(
-                item[0],
-                f"Feature embedding: {item[1]}."
-            )
+            st.write("128 dimensi")
 
-    st.markdown(
-        """
-        <div style="
-            background:#FFF7DE;
-            border-left:4px solid #F2C94C;
-            padding:13px 16px;
-            border-radius:8px;
-            color:#78632B;
-            font-size:11px;
-            line-height:1.7;
-            margin-top:20px;
-        ">
-            <b>Evaluation Note</b><br>
-            Experiment metrics describe retrieval performance under
-            the evaluation protocol used in the research. They should
-            be interpreted separately from medical diagnostic performance.
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    with model2:
+
+        with st.container(border=True):
+
+            st.markdown("**MobileNetV2**")
+
+            st.write("1280 dimensi")
+
+    with model3:
+
+        with st.container(border=True):
+
+            st.markdown("**DenseNet121**")
+
+            st.write("1024 dimensi")
+
+    st.write("")
+
+    with st.container(border=True):
+
+        st.markdown("**Catatan Evaluasi**")
+
+        st.caption(
+            "Metrik eksperimen menggambarkan performa sistem "
+            "dalam pencarian dan pemeringkatan gambar berdasarkan "
+            "protokol evaluasi penelitian. Hasil tersebut bukan "
+            "merupakan ukuran kemampuan diagnosis medis."
+        )
 
 
 # =========================================================
