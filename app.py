@@ -57,8 +57,6 @@ MODEL_TOTAL = 3
 st.markdown("""
 <style>
 
-/* GLOBAL */
-
 :root {
     --maroon: #761F36;
     --maroon-dark: #5E162A;
@@ -70,6 +68,8 @@ st.markdown("""
     --text: #29252A;
     --muted: #777078;
 }
+
+/* GLOBAL */
 
 html, body, [data-testid="stAppViewContainer"] {
     background: var(--page);
@@ -166,69 +166,9 @@ html, body, [data-testid="stAppViewContainer"] {
     padding: 12px;
 }
 
-/* HERO */
-
-.hero {
-    background: linear-gradient(
-        115deg,
-        #5E162A 0%,
-        #761F36 65%,
-        #8A3048 100%
-    );
-    border-radius: 20px;
-    padding: 38px 40px;
-    position: relative;
-    overflow: hidden;
-    min-height: 250px;
-    box-shadow: 0 8px 25px rgba(94, 22, 42, 0.15);
-}
-
-.hero::after {
-    content: "";
-    position: absolute;
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.12);
-    right: 45px;
-    top: -100px;
-    pointer-events: none;
-}
-
-.hero-eyebrow {
-    color: #F2C94C !important;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
-}
-
-.hero-title {
-    color: #FFFFFF !important;
-    font-size: 42px;
-    font-weight: 850;
-    line-height: 1.15;
-    margin-bottom: 15px;
-}
-
-.hero-description {
-    color: #F8EDEF !important;
-    font-size: 14px;
-    line-height: 1.8;
-    max-width: 650px;
-}
-
-.hero-tag {
-    display: inline-block;
-    background: #F2C94C !important;
-    color: #5E162A !important;
-    border: 1px solid #F2C94C;
-    border-radius: 30px;
-    padding: 8px 14px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-top: 19px;
+[data-testid="stFileUploaderDropzone"] {
+    background: #FBF9F8;
+    border-radius: 10px;
 }
 
 /* SECTION */
@@ -288,14 +228,12 @@ html, body, [data-testid="stAppViewContainer"] {
     margin-top: 3px;
 }
 
-/* PANELS */
+/* WORKSPACE PANELS */
 
-.panel {
+[data-testid="stVerticalBlockBorderWrapper"] {
     background: white;
-    border: 1px solid #EEE6E7;
-    border-radius: 16px;
-    padding: 21px;
-    min-height: 100%;
+    border-color: #EEE6E7 !important;
+    border-radius: 15px !important;
 }
 
 .panel-heading {
@@ -308,7 +246,17 @@ html, body, [data-testid="stAppViewContainer"] {
 .panel-description {
     color: #92878B;
     font-size: 11px;
-    margin-bottom: 18px;
+    margin-bottom: 15px;
+}
+
+/* PREVIEW */
+
+.preview-container {
+    background: #FBF9F8;
+    border: 1px solid #F0E8E9;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
 }
 
 /* BUTTONS */
@@ -319,7 +267,7 @@ html, body, [data-testid="stAppViewContainer"] {
     border: 1px solid var(--maroon);
     border-radius: 10px;
     font-weight: 750;
-    min-height: 43px;
+    min-height: 46px;
     transition: 0.2s ease;
 }
 
@@ -328,6 +276,13 @@ html, body, [data-testid="stAppViewContainer"] {
     border-color: var(--maroon-dark);
     color: white;
     transform: translateY(-1px);
+}
+
+.stButton > button:disabled {
+    background: #D7C8CC;
+    color: #FFFFFF;
+    border-color: #D7C8CC;
+    cursor: not-allowed;
 }
 
 .stDownloadButton > button {
@@ -459,6 +414,7 @@ def load_embeddings(model_name):
     )
 
     with np.load(embedding_path) as data:
+
         gallery_embeddings = np.asarray(
             data["gallery"],
             dtype=np.float32
@@ -599,7 +555,7 @@ def perform_retrieval(image, model_name, top_k):
         results.append({
             "Rank": rank,
             "Filename": filename,
-            "Label": row["label"],
+            "Label": str(row["label"]),
             "Similarity": float(similarity_scores[index])
         })
 
@@ -641,23 +597,6 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     st.markdown(
-        '<div class="sidebar-section">RETRIEVAL SETTINGS</div>',
-        unsafe_allow_html=True
-    )
-
-    selected_model = st.selectbox(
-        "Feature Extractor",
-        ["CNN", "MobileNetV2", "DenseNet121"],
-        index=0
-    )
-
-    top_k = st.selectbox(
-        "Number of Results",
-        [5, 10],
-        index=0
-    )
-
-    st.markdown(
         '<div class="sidebar-section">GALLERY INFORMATION</div>',
         unsafe_allow_html=True
     )
@@ -680,10 +619,8 @@ with st.sidebar:
     st.caption("Version 1.0")
 
 
-
-
 # =========================================================
-# 12. MAIN DASHBOARD
+# 12. MAIN DASHBOARD - HERO
 # =========================================================
 
 components.html("""
@@ -790,7 +727,6 @@ body {
 """, height=290, scrolling=False)
 
 
-
 # =========================================================
 # 13. STATISTICS
 # =========================================================
@@ -839,163 +775,223 @@ with stat3:
 
 
 # =========================================================
-# 14. IMAGE UPLOAD AND PREVIEW
+# 14. IMAGE RETRIEVAL WORKSPACE
 # =========================================================
 
 st.markdown(
-    '<div class="section-heading">Image Retrieval</div>',
+    '<div class="section-heading">Image Retrieval Workspace</div>',
     unsafe_allow_html=True
 )
 
 st.markdown(
-    '<div class="section-caption">Upload a chest X-ray image to find visually similar images in the gallery.</div>',
+    '<div class="section-caption">Upload your chest X-ray image and configure the retrieval process.</div>',
     unsafe_allow_html=True
 )
 
-upload_col, preview_col = st.columns(
-    [1, 1],
+
+# ---------------------------------------------------------
+# SESSION STATE INITIALIZATION
+# ---------------------------------------------------------
+
+if "retrieval_results" not in st.session_state:
+    st.session_state["retrieval_results"] = None
+
+if "retrieval_signature" not in st.session_state:
+    st.session_state["retrieval_signature"] = None
+
+if "retrieval_time" not in st.session_state:
+    st.session_state["retrieval_time"] = None
+
+
+# ---------------------------------------------------------
+# WORKSPACE LAYOUT
+# ---------------------------------------------------------
+
+upload_col, config_col = st.columns(
+    [1.3, 0.9],
     gap="large"
 )
 
 uploaded_file = None
 uploaded_image = None
 
+
+# =========================================================
+# LEFT PANEL - UPLOAD AND PREVIEW
+# =========================================================
+
 with upload_col:
 
-    st.markdown("""
-    <div class="panel">
-        <div class="panel-heading">01. Upload Image</div>
-        <div class="panel-description">
-            Select a chest X-ray image from your device.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.container(border=True):
 
-    uploaded_file = st.file_uploader(
-        "Choose X-ray image",
-        type=["jpg", "jpeg", "png"],
-        label_visibility="collapsed"
-    )
-
-    if uploaded_file is not None:
-
-        try:
-
-            uploaded_image = Image.open(
-                BytesIO(uploaded_file.getvalue())
-            ).convert("RGB")
-
-            st.success("Image uploaded successfully.")
-
-        except Exception:
-
-            st.error("Unable to read the uploaded image.")
-            uploaded_image = None
-
-
-with preview_col:
-
-    st.markdown("""
-    <div class="panel">
-        <div class="panel-heading">02. Image Preview</div>
-        <div class="panel-description">
-            Preview the selected image before retrieval.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if uploaded_image is not None:
-
-        st.image(
-            uploaded_image,
-            caption=uploaded_file.name,
-            use_container_width=True
+        st.markdown(
+            '<div class="panel-heading">01. Upload X-Ray Image</div>',
+            unsafe_allow_html=True
         )
 
-    else:
+        st.markdown(
+            '<div class="panel-description">Select a chest X-ray image in JPG, JPEG, or PNG format.</div>',
+            unsafe_allow_html=True
+        )
 
-        st.markdown("""
+        uploaded_file = st.file_uploader(
+            "Choose X-ray image",
+            type=["jpg", "jpeg", "png"],
+            label_visibility="collapsed",
+            key="xray_upload"
+        )
+
+        if uploaded_file is not None:
+
+            try:
+
+                uploaded_image = Image.open(
+                    BytesIO(uploaded_file.getvalue())
+                ).convert("RGB")
+
+                st.success("Image uploaded successfully.")
+
+                st.markdown(
+                    '<div class="panel-heading">Image Preview</div>',
+                    unsafe_allow_html=True
+                )
+
+                preview_left, preview_center, preview_right = st.columns(
+                    [1, 2, 1]
+                )
+
+                with preview_center:
+
+                    st.image(
+                        uploaded_image,
+                        caption=uploaded_file.name,
+                        width=320
+                    )
+
+                st.caption(
+                    "Preview is displayed proportionally and resized to fit the workspace."
+                )
+
+            except Exception:
+
+                st.error("Unable to read the uploaded image.")
+                uploaded_image = None
+
+        else:
+
+            st.markdown("""
+            <div style="
+                background:#FBF9F8;
+                border:1px dashed #DCCBD0;
+                border-radius:12px;
+                min-height:190px;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                text-align:center;
+                color:#A4979C;
+                font-size:12px;
+                padding:20px;
+                margin-top:12px;">
+                <div>
+                    <div style="font-size:35px;margin-bottom:10px;">🩻</div>
+                    <b>No image selected</b><br>
+                    Your uploaded X-ray image will appear here.
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+
+# =========================================================
+# RIGHT PANEL - RETRIEVAL SETTINGS
+# =========================================================
+
+with config_col:
+
+    with st.container(border=True):
+
+        st.markdown(
+            '<div class="panel-heading">02. Retrieval Settings</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            '<div class="panel-description">Configure the retrieval parameters before searching.</div>',
+            unsafe_allow_html=True
+        )
+
+        selected_model = st.selectbox(
+            "Feature Extractor",
+            ["CNN", "MobileNetV2", "DenseNet121"],
+            index=0,
+            key="workspace_model"
+        )
+
+        top_k = st.selectbox(
+            "Number of Results (Top-K)",
+            [5, 10],
+            index=0,
+            key="workspace_top_k"
+        )
+
+        st.markdown("<br>", unsafe_allow_html=True)
+
+        st.markdown(f"""
         <div style="
-            background:#FBF9F8;
-            border:1px dashed #DCCBD0;
-            border-radius:13px;
-            min-height:210px;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            text-align:center;
-            color:#A4979C;
-            font-size:12px;
-            padding:20px;">
-            <div>
-                <div style="font-size:35px;margin-bottom:10px;">🩻</div>
-                <b>No image selected</b><br>
-                Your uploaded X-ray image will appear here.
+            background:#F9F4F5;
+            border:1px solid #EAD8DE;
+            border-radius:11px;
+            padding:14px;
+            margin-bottom:15px;">
+
+            <div style="
+                color:#761F36;
+                font-size:10px;
+                font-weight:800;
+                letter-spacing:1px;">
+                CURRENT CONFIGURATION
+            </div>
+
+            <div style="
+                color:#51464A;
+                font-size:13px;
+                font-weight:750;
+                margin-top:10px;">
+                {html.escape(selected_model)}
+            </div>
+
+            <div style="
+                color:#8A8084;
+                font-size:11px;
+                margin-top:5px;">
+                Top-{top_k} Results
+            </div>
+
+            <div style="
+                color:#8A8084;
+                font-size:11px;
+                margin-top:4px;">
+                Cosine Similarity
             </div>
         </div>
         """, unsafe_allow_html=True)
 
+        st.markdown(
+            '<div style="font-size:11px;color:#8A8084;margin-bottom:10px;">Ready to compare your image with 5,217 gallery images.</div>',
+            unsafe_allow_html=True
+        )
 
-# =========================================================
-# 15. RETRIEVAL ACTION
-# =========================================================
-
-st.markdown("<br>", unsafe_allow_html=True)
-
-action_col, setting_col = st.columns([3, 1])
-
-with action_col:
-
-    st.markdown("""
-    <div style="
-        background:#F5E9ED;
-        border:1px solid #EAD8DE;
-        border-radius:12px;
-        padding:13px 17px;
-        color:#761F36;
-        font-size:12px;
-        line-height:1.6;">
-        <b>Ready to retrieve?</b><br>
-        The system will compare your uploaded image with
-        the existing gallery using cosine similarity.
-    </div>
-    """, unsafe_allow_html=True)
-
-with setting_col:
-
-    st.markdown(
-        f"""
-        <div style="
-            background:white;
-            border:1px solid #EEE6E7;
-            border-radius:12px;
-            padding:13px;
-            text-align:center;">
-            <div style="font-size:10px;color:#91858A;">
-                CURRENT CONFIGURATION
-            </div>
-            <div style="font-size:14px;font-weight:800;color:#761F36;">
-                {html.escape(selected_model)}
-            </div>
-            <div style="font-size:10px;color:#91858A;">
-                Top-{top_k} · Cosine Similarity
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
-
-run_button = st.button(
-    "⌕  Find Similar X-Ray Images",
-    type="primary",
-    use_container_width=True,
-    disabled=uploaded_image is None
-)
+        run_button = st.button(
+            "⌕  Find Similar Images",
+            type="primary",
+            use_container_width=True,
+            disabled=uploaded_image is None,
+            key="run_retrieval"
+        )
 
 
 # =========================================================
-# 16. SESSION SIGNATURE
+# 15. SESSION SIGNATURE
 # =========================================================
 
 if uploaded_image is not None:
@@ -1017,6 +1013,32 @@ else:
     current_signature = None
 
 
+# ---------------------------------------------------------
+# CLEAR OLD RESULTS WHEN CONFIGURATION CHANGES
+# ---------------------------------------------------------
+
+if (
+    current_signature is not None
+    and st.session_state["retrieval_signature"] is not None
+    and current_signature != st.session_state["retrieval_signature"]
+):
+
+    st.session_state["retrieval_results"] = None
+    st.session_state["retrieval_signature"] = None
+    st.session_state["retrieval_time"] = None
+
+
+if current_signature is None:
+
+    st.session_state["retrieval_results"] = None
+    st.session_state["retrieval_signature"] = None
+    st.session_state["retrieval_time"] = None
+
+
+# =========================================================
+# 16. RUN RETRIEVAL
+# =========================================================
+
 if run_button and uploaded_image is not None:
 
     try:
@@ -1036,12 +1058,18 @@ if run_button and uploaded_image is not None:
             elapsed_time = time.time() - start_time
 
             st.session_state["retrieval_results"] = retrieval_results
+
             st.session_state["retrieval_signature"] = current_signature
+
             st.session_state["retrieval_time"] = elapsed_time
 
         st.success("Image retrieval completed successfully.")
 
     except Exception as error:
+
+        st.session_state["retrieval_results"] = None
+        st.session_state["retrieval_signature"] = None
+        st.session_state["retrieval_time"] = None
 
         st.error(
             f"An error occurred during retrieval: {error}"
@@ -1054,7 +1082,8 @@ if run_button and uploaded_image is not None:
 
 if (
     current_signature is not None
-    and st.session_state.get("retrieval_signature") == current_signature
+    and st.session_state["retrieval_signature"] == current_signature
+    and st.session_state["retrieval_results"] is not None
 ):
 
     results = st.session_state["retrieval_results"]
@@ -1097,7 +1126,7 @@ if (
         unsafe_allow_html=True
     )
 
-    # Five cards per row.
+    # FIVE IMAGES PER ROW
 
     for start in range(0, len(results), 5):
 
@@ -1130,24 +1159,29 @@ if (
                     st.markdown(
                         f"""
                         <div class="result-card">
+
                             <div class="result-rank">
                                 RANK #{result['Rank']}
                             </div>
+
                             <div style="margin-top:5px;">
                                 <span class="{label_class}"
                                 style="font-size:10px;font-weight:800;">
                                     {html.escape(str(result['Label']))}
                                 </span>
                             </div>
+
                             <div class="result-score">
                                 {result['Similarity'] * 100:.2f}%
                             </div>
+
                             <div style="
                                 color:#A1979B;
                                 font-size:9px;
                                 margin-top:3px;">
                                 Cosine Similarity
                             </div>
+
                         </div>
                         """,
                         unsafe_allow_html=True
