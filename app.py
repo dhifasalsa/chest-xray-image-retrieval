@@ -687,29 +687,26 @@ with st.sidebar:
 # 12. MAIN DASHBOARD
 # =========================================================
 
+
 st.markdown("""
-<div class="hero">
+<div class="hero-eyebrow">
+    RADIOLOGY IMAGE ANALYSIS PLATFORM
+</div>
 
-    <div class="hero-eyebrow">
-        RADIOLOGY IMAGE ANALYSIS PLATFORM
-    </div>
+<div class="hero-title">
+    Chest X-Ray<br>
+    Image Retrieval
+</div>
 
-    <div class="hero-title">
-        Chest X-Ray<br>
-        Image Retrieval
-    </div>
+<div class="hero-description">
+    Explore visually similar chest X-ray images using
+    deep learning feature extraction and cosine similarity.
+    Select an image and discover its closest matches
+    from the image gallery.
+</div>
 
-    <div class="hero-description">
-        Explore visually similar chest X-ray images using
-        deep learning feature extraction and cosine similarity.
-        Select an image and discover its closest matches
-        from the image gallery.
-    </div>
-
-    <div class="hero-tag">
-        DEEP LEARNING · IMAGE RETRIEVAL
-    </div>
-
+<div class="hero-tag">
+    DEEP LEARNING · IMAGE RETRIEVAL
 </div>
 """, unsafe_allow_html=True)
 
