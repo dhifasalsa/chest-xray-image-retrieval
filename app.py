@@ -45,8 +45,6 @@ EMBEDDING_FILES = {
 
 GALLERY_INDEX_FILE = "deployment/gallery_index.csv"
 
-CLASS_NAMES = ["NORMAL", "PNEUMONIA"]
-
 GALLERY_TOTAL = 5217
 MODEL_TOTAL = 3
 
@@ -170,61 +168,66 @@ html, body, [data-testid="stAppViewContainer"] {
 /* HERO */
 
 .hero {
-    background: linear-gradient(115deg, #5E162A 0%, #761F36 65%, #8A3048 100%);
+    background: linear-gradient(
+        115deg,
+        #5E162A 0%,
+        #761F36 65%,
+        #8A3048 100%
+    );
     border-radius: 20px;
-    padding: 35px 38px;
-    color: white;
+    padding: 38px 40px;
     position: relative;
     overflow: hidden;
-    min-height: 220px;
-    box-shadow: 0 8px 25px rgba(94, 22, 42, 0.12);
+    min-height: 250px;
+    box-shadow: 0 8px 25px rgba(94, 22, 42, 0.15);
 }
 
 .hero::after {
     content: "";
     position: absolute;
-    width: 240px;
-    height: 240px;
+    width: 260px;
+    height: 260px;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.10);
-    right: 35px;
-    top: -90px;
+    border: 1px solid rgba(255,255,255,0.12);
+    right: 45px;
+    top: -100px;
+    pointer-events: none;
 }
 
 .hero-eyebrow {
-    color: var(--yellow);
+    color: #F2C94C !important;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 2px;
-    margin-bottom: 13px;
+    margin-bottom: 15px;
 }
 
 .hero-title {
-    font-size: 34px;
+    color: #FFFFFF !important;
+    font-size: 42px;
     font-weight: 850;
-    line-height: 1.2;
-    color: white;
-    margin-bottom: 12px;
+    line-height: 1.15;
+    margin-bottom: 15px;
 }
 
 .hero-description {
-    font-size: 13px;
-    color: #F2E5E9;
-    line-height: 1.7;
-    max-width: 590px;
+    color: #F8EDEF !important;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 650px;
 }
 
 .hero-tag {
     display: inline-block;
-    background: rgba(242,201,76,0.15);
-    color: #F8D96E;
-    border: 1px solid rgba(242,201,76,0.4);
+    background: #F2C94C !important;
+    color: #5E162A !important;
+    border: 1px solid #F2C94C;
     border-radius: 30px;
-    padding: 6px 12px;
+    padding: 8px 14px;
     font-size: 10px;
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: 1px;
-    margin-top: 17px;
+    margin-top: 19px;
 }
 
 /* SECTION */
@@ -359,12 +362,6 @@ html, body, [data-testid="stAppViewContainer"] {
     font-size: 10px;
     font-weight: 800;
     margin-bottom: 8px;
-}
-
-.result-label {
-    font-size: 10px;
-    font-weight: 800;
-    margin-top: 8px;
 }
 
 .result-score {
@@ -533,8 +530,7 @@ def preprocess_image(image, model_name):
             image_array
         )
 
-    # CNN extractor sudah memiliki Rescaling layer.
-    # Karena itu tidak dilakukan scaling tambahan.
+    # CNN extractor already contains a Rescaling layer.
 
     return image_array
 
@@ -687,26 +683,29 @@ with st.sidebar:
 # 12. MAIN DASHBOARD
 # =========================================================
 
-
 st.markdown("""
-<div class="hero-eyebrow">
-    RADIOLOGY IMAGE ANALYSIS PLATFORM
-</div>
+<div class="hero">
 
-<div class="hero-title">
-    Chest X-Ray<br>
-    Image Retrieval
-</div>
+    <div class="hero-eyebrow">
+        RADIOLOGY IMAGE ANALYSIS PLATFORM
+    </div>
 
-<div class="hero-description">
-    Explore visually similar chest X-ray images using
-    deep learning feature extraction and cosine similarity.
-    Select an image and discover its closest matches
-    from the image gallery.
-</div>
+    <div class="hero-title">
+        Chest X-Ray<br>
+        Image Retrieval
+    </div>
 
-<div class="hero-tag">
-    DEEP LEARNING · IMAGE RETRIEVAL
+    <div class="hero-description">
+        Explore visually similar chest X-ray images using
+        deep learning feature extraction and cosine similarity.
+        Select an image and discover its closest matches
+        from the image gallery.
+    </div>
+
+    <div class="hero-tag">
+        DEEP LEARNING · IMAGE RETRIEVAL
+    </div>
+
 </div>
 """, unsafe_allow_html=True)
 
@@ -1018,7 +1017,6 @@ if (
     )
 
     # Five cards per row.
-    # Top-10 automatically becomes two rows.
 
     for start in range(0, len(results), 5):
 
@@ -1042,6 +1040,12 @@ if (
                         use_container_width=True
                     )
 
+                    label_class = (
+                        "normal-label"
+                        if result["Label"] == "NORMAL"
+                        else "pneumonia-label"
+                    )
+
                     st.markdown(
                         f"""
                         <div class="result-card">
@@ -1049,11 +1053,8 @@ if (
                                 RANK #{result['Rank']}
                             </div>
                             <div style="margin-top:5px;">
-                                <span class="{
-                                    'normal-label'
-                                    if result['Label'] == 'NORMAL'
-                                    else 'pneumonia-label'
-                                }" style="font-size:10px;font-weight:800;">
+                                <span class="{label_class}"
+                                style="font-size:10px;font-weight:800;">
                                     {html.escape(str(result['Label']))}
                                 </span>
                             </div>
@@ -1160,11 +1161,6 @@ if (
 # 18. FOOTER
 # =========================================================
 
-
-# =========================================================
-# 18. FOOTER
-# =========================================================
-
 st.markdown("""
 <div class="footer">
     <hr>
@@ -1175,4 +1171,3 @@ st.markdown("""
     Developed for academic and research purposes.
 </div>
 """, unsafe_allow_html=True)
-
