@@ -5,7 +5,9 @@ import numpy as np
 import pandas as pd
 import hashlib
 import time
+import html
 
+from io import BytesIO
 from PIL import Image
 from huggingface_hub import hf_hub_download
 from sklearn.metrics.pairwise import cosine_similarity
@@ -16,7 +18,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 # =========================================================
 
 st.set_page_config(
-    page_title="RADIAL | Chest X-Ray Image Retrieval",
+    page_title="RADIAL | Chest X-Ray Retrieval",
     page_icon="🩻",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -43,387 +45,381 @@ EMBEDDING_FILES = {
 
 GALLERY_INDEX_FILE = "deployment/gallery_index.csv"
 
-IMG_SIZE = (224, 224)
+CLASS_NAMES = ["NORMAL", "PNEUMONIA"]
+
+GALLERY_TOTAL = 5217
+MODEL_TOTAL = 3
 
 
 # =========================================================
-# 3. VISUAL DESIGN
+# 3. CUSTOM CSS
 # =========================================================
 
 st.markdown("""
 <style>
 
-/* ===== GLOBAL ===== */
+/* GLOBAL */
 
-.stApp {
-    background: #F1F5FC;
-    color: #1D3154;
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+:root {
+    --maroon: #761F36;
+    --maroon-dark: #5E162A;
+    --maroon-light: #F5E9ED;
+    --yellow: #F2C94C;
+    --yellow-light: #FFF7DC;
+    --page: #F8F6F5;
+    --white: #FFFFFF;
+    --text: #29252A;
+    --muted: #777078;
+}
+
+html, body, [data-testid="stAppViewContainer"] {
+    background: var(--page);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
 }
 
 .block-container {
-    max-width: 1550px;
-    padding-top: 1.5rem;
+    padding-top: 2rem;
     padding-bottom: 3rem;
+    max-width: 1500px;
 }
 
-[data-testid="stHeader"] {
-    background: transparent;
-}
+/* SIDEBAR */
 
-#MainMenu, footer {
-    visibility: hidden;
-}
-
-/* ===== SIDEBAR ===== */
-
-section[data-testid="stSidebar"] {
+[data-testid="stSidebar"] {
     background: #FFFFFF;
-    border-right: 1px solid #E3EAF5;
+    border-right: 1px solid #EEE5E7;
 }
 
-section[data-testid="stSidebar"] > div {
-    background: #FFFFFF;
+[data-testid="stSidebar"] > div:first-child {
     padding-top: 1.5rem;
 }
 
-section[data-testid="stSidebar"] * {
-    color: #1D3154;
-}
-
-.brand {
-    text-align: center;
-    padding: 10px 0 25px;
-}
-
-.brand-icon {
-    width: 65px;
-    height: 65px;
-    background: #EAF2FF;
-    border-radius: 20px;
+.sidebar-logo {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 35px;
-    margin: auto auto 12px;
+    gap: 12px;
+    padding: 8px 5px 28px 5px;
 }
 
-.brand-name {
-    font-size: 25px;
+.logo-icon {
+    background: var(--maroon);
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 23px;
+}
+
+.logo-title {
+    font-size: 23px;
     font-weight: 850;
     letter-spacing: 1px;
-    color: #18345F;
+    color: var(--maroon);
 }
 
-.brand-caption {
-    color: #7588A8;
+.logo-subtitle {
     font-size: 10px;
-    margin-top: 3px;
+    letter-spacing: 1.5px;
+    color: #958A8E;
+    margin-top: -3px;
 }
 
 .sidebar-section {
-    color: #8B9BB5;
+    color: #9A8C91;
     font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 1.4px;
-    margin: 23px 0 12px;
-}
-
-.nav-active {
-    background: #DCEAFF;
-    color: #2169D8;
-    padding: 12px 14px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 750;
-}
-
-.nav-item {
-    color: #405573;
-    padding: 11px 14px;
-    font-size: 13px;
-}
-
-.sidebar-info {
-    background: #EDF4FF;
-    border: 1px solid #D8E7FF;
-    border-radius: 13px;
-    padding: 15px;
-    margin-top: 18px;
-}
-
-.sidebar-info-number {
-    font-size: 25px;
     font-weight: 800;
-    color: #1D3154;
+    letter-spacing: 1.5px;
+    margin: 20px 0 10px 4px;
 }
 
-.sidebar-info-label {
-    font-size: 11px;
-    color: #607A9F;
+.sidebar-note {
+    background: #F9F4F5;
+    padding: 13px;
+    border-radius: 12px;
+    border: 1px solid #F0E4E7;
+    color: #66565C;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-/* ===== HERO ===== */
+/* INPUTS */
 
-.hero-card {
-    background: linear-gradient(
-        110deg,
-        #E7F0FF 0%,
-        #D7E7FF 58%,
-        #C8DFFF 100%
-    );
-    border: 1px solid #D6E5FA;
-    border-radius: 19px;
-    padding: 25px 28px;
-    min-height: 220px;
+.stSelectbox label,
+.stFileUploader label {
+    color: #51464A !important;
+    font-weight: 650 !important;
+}
+
+.stSelectbox div[data-baseweb="select"] > div {
+    border-radius: 10px;
+    border-color: #E8DDE0;
+    background: white;
+}
+
+[data-testid="stFileUploader"] {
+    background: #FBF9F8;
+    border: 1.5px dashed #C9AAB3;
+    border-radius: 14px;
+    padding: 12px;
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(115deg, #5E162A 0%, #761F36 65%, #8A3048 100%);
+    border-radius: 20px;
+    padding: 35px 38px;
+    color: white;
+    position: relative;
     overflow: hidden;
+    min-height: 220px;
+    box-shadow: 0 8px 25px rgba(94, 22, 42, 0.12);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.10);
+    right: 35px;
+    top: -90px;
+}
+
+.hero-eyebrow {
+    color: var(--yellow);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+.hero-title {
+    font-size: 34px;
+    font-weight: 850;
+    line-height: 1.2;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.hero-description {
+    font-size: 13px;
+    color: #F2E5E9;
+    line-height: 1.7;
+    max-width: 590px;
 }
 
 .hero-tag {
     display: inline-block;
-    background: #C6DEFF;
-    color: #1762C7;
-    padding: 6px 12px;
+    background: rgba(242,201,76,0.15);
+    color: #F8D96E;
+    border: 1px solid rgba(242,201,76,0.4);
     border-radius: 30px;
+    padding: 6px 12px;
     font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1px;
+    margin-top: 17px;
+}
+
+/* SECTION */
+
+.section-heading {
+    font-size: 19px;
     font-weight: 800;
-    letter-spacing: .7px;
-    margin-bottom: 12px;
+    color: #35252B;
+    margin: 28px 0 5px 0;
 }
 
-.hero-title {
-    color: #1B3158;
-    font-size: clamp(30px, 3.5vw, 47px);
-    line-height: 1.05;
-    letter-spacing: -1.8px;
-    font-weight: 850;
-}
-
-.hero-title span {
-    color: #246BD7;
-}
-
-.hero-desc {
-    color: #526C94;
+.section-caption {
     font-size: 12px;
-    line-height: 1.7;
-    margin-top: 13px;
-    max-width: 430px;
+    color: #8A8084;
+    margin-bottom: 16px;
 }
 
-.hero-image {
-    border-radius: 14px;
+/* STAT CARDS */
+
+.stat-card {
+    background: white;
+    border: 1px solid #EEE6E7;
+    border-radius: 15px;
+    padding: 19px 20px;
+    min-height: 110px;
+    box-shadow: 0 3px 12px rgba(50,20,30,0.025);
+    position: relative;
     overflow: hidden;
 }
 
-/* ===== SECTION LABELS ===== */
-
-.section-title {
-    font-size: 17px;
-    font-weight: 800;
-    color: #1D3154;
-    letter-spacing: -.3px;
-}
-
-.section-desc {
-    color: #8292AA;
-    font-size: 11px;
-    line-height: 1.6;
-    margin-top: 4px;
-}
-
-.section-number {
-    width: 28px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: #4389EF;
-    color: white;
-    border-radius: 50%;
-    font-weight: 800;
-    font-size: 12px;
-}
-
-/* ===== STAT CARDS ===== */
-
-.stat-card {
-    background: #FFFFFF;
-    border: 1px solid #E0E9F6;
-    border-radius: 15px;
-    padding: 16px;
-    min-height: 90px;
-    box-shadow: 0 4px 15px rgba(45, 88, 145, .035);
-}
-
-.stat-icon {
-    width: 43px;
-    height: 43px;
-    background: #EAF2FF;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-}
-
-.stat-value {
-    font-size: 25px;
-    font-weight: 850;
-    color: #1D3154;
-    line-height: 1.2;
+.stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--yellow);
 }
 
 .stat-label {
-    color: #788BA9;
+    color: #898087;
     font-size: 11px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+.stat-value {
+    color: var(--maroon);
+    font-size: 27px;
+    font-weight: 850;
+}
+
+.stat-description {
+    color: #A1989C;
+    font-size: 10px;
     margin-top: 3px;
 }
 
-/* ===== CONTENT CARDS ===== */
+/* PANELS */
 
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: #FFFFFF;
-    border: 1px solid #E0E9F6;
-    border-radius: 15px;
-    box-shadow: 0 4px 15px rgba(45, 88, 145, .035);
-}
-
-/* ===== UPLOADER ===== */
-
-[data-testid="stFileUploader"] {
-    background: #F7FAFF;
-    border: 1px dashed #8DB8F6;
-    border-radius: 13px;
-    padding: 13px;
-}
-
-[data-testid="stFileUploader"] section {
-    background: transparent;
-    border: none;
-}
-
-[data-testid="stFileUploader"] label {
-    color: #304B73 !important;
-    font-size: 12px;
-    font-weight: 650;
-}
-
-/* ===== INPUTS ===== */
-
-.stSelectbox label {
-    color: #405573 !important;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-div[data-baseweb="select"] > div {
-    border: 1px solid #DCE6F3;
-    border-radius: 9px;
+.panel {
     background: white;
+    border: 1px solid #EEE6E7;
+    border-radius: 16px;
+    padding: 21px;
+    min-height: 100%;
 }
 
-/* ===== BUTTONS ===== */
+.panel-heading {
+    color: #3A2930;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.panel-description {
+    color: #92878B;
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+/* BUTTONS */
 
 .stButton > button {
-    background: linear-gradient(100deg, #438DF3, #2169D8);
-    color: #FFFFFF !important;
-    border: none;
-    border-radius: 30px;
-    min-height: 45px;
+    background: var(--maroon);
+    color: white;
+    border: 1px solid var(--maroon);
+    border-radius: 10px;
     font-weight: 750;
-    box-shadow: 0 5px 13px rgba(43, 111, 215, .15);
+    min-height: 43px;
+    transition: 0.2s ease;
 }
 
 .stButton > button:hover {
-    background: #195FC8;
-    color: #FFFFFF !important;
-    border: none;
+    background: var(--maroon-dark);
+    border-color: var(--maroon-dark);
+    color: white;
+    transform: translateY(-1px);
 }
 
 .stDownloadButton > button {
-    background: #EAF2FF;
-    color: #246BD7 !important;
-    border: 1px solid #C9DEFF;
+    background: var(--yellow-light);
+    color: var(--maroon);
+    border: 1px solid #EEDB9D;
     border-radius: 9px;
-    font-weight: 700;
-    min-height: 40px;
+    font-weight: 750;
 }
 
-/* ===== RESULT GALLERY ===== */
+.stDownloadButton > button:hover {
+    background: var(--yellow);
+    color: var(--maroon-dark);
+    border-color: var(--yellow);
+}
+
+/* RESULTS */
 
 .result-card {
-    background: #FFFFFF;
-    border: 1px solid #DCE7F6;
-    border-radius: 12px;
-    padding: 8px;
+    background: white;
+    border: 1px solid #EEE6E7;
+    border-radius: 13px;
+    padding: 10px;
+    margin-bottom: 10px;
 }
 
 .result-rank {
     display: inline-block;
-    background: #4389EF;
-    color: white;
-    padding: 4px 8px;
+    background: var(--maroon-light);
+    color: var(--maroon);
     border-radius: 7px;
+    padding: 4px 9px;
     font-size: 10px;
     font-weight: 800;
+    margin-bottom: 8px;
 }
 
 .result-label {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 800;
-    margin: 5px 0;
-}
-
-.label-normal {
-    background: #DDF4EE;
-    color: #16866C;
-}
-
-.label-pneumonia {
-    background: #FFF0E8;
-    color: #C55B3D;
+    margin-top: 8px;
 }
 
 .result-score {
-    color: #203A62;
-    font-size: 12px;
-    font-weight: 800;
-    margin: 5px 0;
+    color: var(--maroon);
+    font-size: 16px;
+    font-weight: 850;
+    margin-top: 3px;
 }
 
-/* ===== INFORMATION STRIP ===== */
-
-.action-strip {
-    background: linear-gradient(100deg, #DCEAFF, #EAF2FF);
-    border: 1px solid #D3E3FA;
-    border-radius: 13px;
-    padding: 13px 16px;
+.normal-label {
+    color: #23845A;
+    background: #E8F5EE;
+    border-radius: 6px;
+    padding: 4px 7px;
 }
 
-/* ===== DISCLAIMER ===== */
+.pneumonia-label {
+    color: #A85A21;
+    background: #FFF0E3;
+    border-radius: 6px;
+    padding: 4px 7px;
+}
 
-.disclaimer {
-    background: #E4EEFF;
-    border: 1px solid #D0E0FA;
-    border-radius: 12px;
-    padding: 14px 16px;
-    color: #49658D;
+/* INFO */
+
+.info-box {
+    background: #FFF9E8;
+    border: 1px solid #F0DEAA;
+    border-left: 4px solid var(--yellow);
+    padding: 14px 17px;
+    border-radius: 10px;
+    color: #695B35;
     font-size: 11px;
     line-height: 1.7;
 }
 
-/* ===== FOOTER ===== */
+/* TABLE */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #EEE6E7;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* FOOTER */
 
 .footer {
-    border-top: 1px solid #DFE7F2;
-    margin-top: 30px;
-    padding-top: 15px;
-    color: #8393AA;
+    text-align: center;
+    color: #A39A9E;
     font-size: 10px;
+    padding: 25px 0 5px 0;
+}
+
+hr {
+    border-color: #EEE5E7;
 }
 
 </style>
@@ -431,10 +427,10 @@ div[data-baseweb="select"] > div {
 
 
 # =========================================================
-# 4. LOAD MODEL AND DATA
+# 4. LOAD MODEL
 # =========================================================
 
-@st.cache_resource(show_spinner=False)
+@st.cache_resource
 def load_model(model_name):
 
     model_path = hf_hub_download(
@@ -443,85 +439,77 @@ def load_model(model_name):
         repo_type="dataset"
     )
 
-    return tf.keras.models.load_model(
+    model = tf.keras.models.load_model(
         model_path,
         compile=False
     )
 
+    return model
 
-@st.cache_data(show_spinner=False)
+
+# =========================================================
+# 5. LOAD EMBEDDINGS
+# =========================================================
+
+@st.cache_data
 def load_embeddings(model_name):
 
-    path = hf_hub_download(
+    embedding_path = hf_hub_download(
         repo_id=HF_REPO_ID,
         filename=EMBEDDING_FILES[model_name],
         repo_type="dataset"
     )
 
-    data = np.load(path)
+    with np.load(embedding_path) as data:
+        gallery_embeddings = np.asarray(
+            data["gallery"],
+            dtype=np.float32
+        )
 
-    return np.asarray(
-        data["gallery"],
-        dtype=np.float32
-    )
+    return gallery_embeddings
 
 
-@st.cache_data(show_spinner=False)
+# =========================================================
+# 6. LOAD GALLERY INDEX
+# =========================================================
+
+@st.cache_data
 def load_gallery_index():
 
-    path = hf_hub_download(
+    index_path = hf_hub_download(
         repo_id=HF_REPO_ID,
         filename=GALLERY_INDEX_FILE,
         repo_type="dataset"
     )
 
-    return pd.read_csv(path)
+    return pd.read_csv(index_path)
 
 
-@st.cache_data(show_spinner=False)
+# =========================================================
+# 7. LOAD GALLERY IMAGE
+# =========================================================
+
+@st.cache_data
 def load_gallery_image(label, filename):
 
-    path = hf_hub_download(
+    image_path = hf_hub_download(
         repo_id=HF_REPO_ID,
         filename=f"gallery/{label}/{filename}",
         repo_type="dataset"
     )
 
-    return Image.open(path).convert("RGB")
-
-
-@st.cache_data(show_spinner=False)
-def load_hero_image():
-
-    index = load_gallery_index()
-
-    normal_images = index[
-        index["label"].astype(str).str.upper() == "NORMAL"
-    ]
-
-    if normal_images.empty:
-        return None
-
-    relative_path = str(
-        normal_images.iloc[0]["relative_path"]
-    ).replace("\\", "/")
-
-    filename = relative_path.split("/")[-1]
-
-    return load_gallery_image(
-        "NORMAL",
-        filename
-    )
+    with Image.open(image_path) as image:
+        return image.convert("RGB")
 
 
 # =========================================================
-# 5. IMAGE PREPROCESSING
+# 8. PREPROCESS IMAGE
 # =========================================================
 
 def preprocess_image(image, model_name):
 
     image = image.convert("RGB")
-    image = image.resize(IMG_SIZE)
+    image = image.resize((224, 224))
 
     image_array = np.asarray(
         image,
@@ -535,133 +523,130 @@ def preprocess_image(image, model_name):
 
     if model_name == "MobileNetV2":
 
-        image_array = (
-            tf.keras.applications.mobilenet_v2.preprocess_input(
-                image_array
-            )
+        image_array = tf.keras.applications.mobilenet_v2.preprocess_input(
+            image_array
         )
 
     elif model_name == "DenseNet121":
 
-        image_array = (
-            tf.keras.applications.densenet.preprocess_input(
-                image_array
-            )
+        image_array = tf.keras.applications.densenet.preprocess_input(
+            image_array
         )
 
-    # CNN already contains its own Rescaling layer.
+    # CNN extractor sudah memiliki Rescaling layer.
+    # Karena itu tidak dilakukan scaling tambahan.
 
     return image_array
 
 
 # =========================================================
-# 6. FEATURE EXTRACTION
+# 9. EXTRACT FEATURE
 # =========================================================
 
 def extract_feature(image, model, model_name):
 
-    processed = preprocess_image(
+    processed_image = preprocess_image(
         image,
         model_name
     )
 
     feature = model.predict(
-        processed,
+        processed_image,
         verbose=0
     )
 
-    return np.asarray(
-        feature,
-        dtype=np.float32
-    ).reshape(1, -1)
+    return feature.reshape(1, -1)
 
 
 # =========================================================
-# 7. RETRIEVAL
+# 10. PERFORM RETRIEVAL
 # =========================================================
 
-def perform_retrieval(
-    uploaded_image,
-    model_name,
-    top_k
-):
+def perform_retrieval(image, model_name, top_k):
 
     model = load_model(model_name)
 
-    gallery_embeddings = load_embeddings(
-        model_name
-    )
+    gallery_embeddings = load_embeddings(model_name)
 
     gallery_index = load_gallery_index()
 
     if len(gallery_embeddings) != len(gallery_index):
+
         raise ValueError(
-            "Gallery embeddings and gallery index have different lengths."
+            "Jumlah embedding tidak sama dengan jumlah data gallery."
         )
 
     query_feature = extract_feature(
-        uploaded_image,
+        image,
         model,
         model_name
     )
 
-    similarities = cosine_similarity(
+    similarity_scores = cosine_similarity(
         query_feature,
         gallery_embeddings
     )[0]
 
     top_indices = np.argsort(
-        similarities
+        similarity_scores
     )[::-1][:top_k]
 
     results = []
 
-    for rank, index in enumerate(
-        top_indices,
-        start=1
-    ):
+    for rank, index in enumerate(top_indices, start=1):
 
         row = gallery_index.iloc[index]
 
-        filename = (
-            str(row["relative_path"])
-            .replace("\\", "/")
-            .split("/")[-1]
-        )
+        filename = str(row["relative_path"]).split("/")[-1]
 
         results.append({
             "Rank": rank,
             "Filename": filename,
-            "Label": str(row["label"]).upper(),
-            "Similarity": float(similarities[index])
+            "Label": row["label"],
+            "Similarity": float(similarity_scores[index])
         })
 
     return results
 
 
 # =========================================================
-# 8. SIDEBAR
+# 11. SIDEBAR
 # =========================================================
 
 with st.sidebar:
 
     st.markdown("""
-    <div class="brand">
-        <div class="brand-icon">🫁</div>
-        <div class="brand-name">RADIAL</div>
-        <div class="brand-caption">Medical Imaging System</div>
+    <div class="sidebar-logo">
+        <div class="logo-icon">🩻</div>
+        <div>
+            <div class="logo-title">RADIAL</div>
+            <div class="logo-subtitle">RADIOLOGY IMAGE RETRIEVAL</div>
+        </div>
     </div>
-
-    <div class="nav-active">
-        ⌂ &nbsp; Dashboard
-    </div>
-
-    <div class="nav-item">
-        ⌕ &nbsp; Image Retrieval
-    </div>
-
-    <div class="sidebar-section">RETRIEVAL SETTINGS</div>
     """, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="sidebar-section">NAVIGATION</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown("""
+    <div style="
+        background:#F5E9ED;
+        color:#761F36;
+        padding:11px 13px;
+        border-radius:9px;
+        font-size:13px;
+        font-weight:750;
+        margin-bottom:20px;">
+        ◈ &nbsp; Dashboard
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="sidebar-section">RETRIEVAL SETTINGS</div>',
+        unsafe_allow_html=True
+    )
 
     selected_model = st.selectbox(
         "Feature Extractor",
@@ -670,109 +655,88 @@ with st.sidebar:
     )
 
     top_k = st.selectbox(
-        "Top-K Results",
+        "Number of Results",
         [5, 10],
         index=0
     )
 
-    st.markdown("""
-    <div class="sidebar-info">
-        <div style="font-size:18px;">▥</div>
-        <div class="sidebar-info-number">5,217</div>
-        <div class="sidebar-info-label">Gallery Images</div>
-    </div>
+    st.markdown(
+        '<div class="sidebar-section">GALLERY INFORMATION</div>',
+        unsafe_allow_html=True
+    )
 
-    <div style="
-        margin-top:80px;
-        padding-top:15px;
-        border-top:1px solid #E3EAF5;
-        text-align:center;
-        color:#8092AF;
-        font-size:10px;
-        line-height:1.8;
-    ">
-        ✧ &nbsp; RADIAL v1.0<br>
-        UMM · 2026
+    st.markdown("""
+    <div class="sidebar-note">
+        <b style="color:#761F36;">5,217 X-Ray Images</b><br>
+        1,341 Normal images<br>
+        3,876 Pneumonia images<br><br>
+        <span style="color:#9B858D;">
+        Two image categories are available
+        in the retrieval gallery.
+        </span>
     </div>
     """, unsafe_allow_html=True)
 
+    st.markdown("<br>", unsafe_allow_html=True)
 
-# =========================================================
-# 9. HERO HEADER
-# =========================================================
-
-with st.container(border=True):
-
-    hero_left, hero_right = st.columns(
-        [1.15, 1],
-        gap="medium",
-        vertical_alignment="center"
-    )
-
-    with hero_left:
-
-        st.markdown("""
-        <div class="hero-tag">
-            AI-POWERED IMAGE RETRIEVAL
-        </div>
-
-        <div class="hero-title">
-            Chest X-Ray<br>
-            <span>Image Retrieval</span>
-        </div>
-
-        <div class="hero-desc">
-            Find visually similar chest X-ray images
-            using deep learning feature extraction.
-        </div>
-        """, unsafe_allow_html=True)
-
-    with hero_right:
-
-        try:
-            hero_image = load_hero_image()
-
-            if hero_image is not None:
-                st.image(
-                    hero_image,
-                    use_container_width=True
-                )
-        except Exception:
-            st.markdown("""
-            <div style="
-                height:170px;
-                background:linear-gradient(120deg,#D3E5FF,#B6D2F8);
-                border-radius:14px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                color:#3478E5;
-                font-size:55px;
-            ">
-                🫁
-            </div>
-            """, unsafe_allow_html=True)
+    st.caption("RADIAL · Chest X-Ray Image Retrieval")
+    st.caption("Version 1.0")
 
 
 # =========================================================
-# 10. STATISTICS
+# 12. MAIN DASHBOARD
 # =========================================================
 
-st.markdown("<br>", unsafe_allow_html=True)
+st.markdown("""
+<div class="hero">
 
-stat1, stat2, stat3 = st.columns(3, gap="medium")
+    <div class="hero-eyebrow">
+        RADIOLOGY IMAGE ANALYSIS PLATFORM
+    </div>
+
+    <div class="hero-title">
+        Chest X-Ray<br>
+        Image Retrieval
+    </div>
+
+    <div class="hero-description">
+        Explore visually similar chest X-ray images using
+        deep learning feature extraction and cosine similarity.
+        Select an image and discover its closest matches
+        from the image gallery.
+    </div>
+
+    <div class="hero-tag">
+        DEEP LEARNING · IMAGE RETRIEVAL
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
+
+
+# =========================================================
+# 13. STATISTICS
+# =========================================================
+
+st.markdown(
+    '<div class="section-heading">Gallery Overview</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-caption">Overview of the available image retrieval resources.</div>',
+    unsafe_allow_html=True
+)
+
+stat1, stat2, stat3 = st.columns(3)
 
 with stat1:
 
     st.markdown("""
     <div class="stat-card">
-        <div style="display:flex;align-items:center;gap:13px;">
-            <div class="stat-icon">▤</div>
-            <div>
-                <div class="stat-value">5,217</div>
-                <div class="stat-label">Gallery Images</div>
-            </div>
-        </div>
+        <div class="stat-label">TOTAL GALLERY IMAGES</div>
+        <div class="stat-value">5,217</div>
+        <div class="stat-description">Available X-ray images</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -780,13 +744,9 @@ with stat2:
 
     st.markdown("""
     <div class="stat-card">
-        <div style="display:flex;align-items:center;gap:13px;">
-            <div class="stat-icon">♧</div>
-            <div>
-                <div class="stat-value">03</div>
-                <div class="stat-label">Feature Extractors</div>
-            </div>
-        </div>
+        <div class="stat-label">FEATURE EXTRACTORS</div>
+        <div class="stat-value">03</div>
+        <div class="stat-description">CNN · MobileNetV2 · DenseNet121</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -794,441 +754,422 @@ with stat3:
 
     st.markdown("""
     <div class="stat-card">
-        <div style="display:flex;align-items:center;gap:13px;">
-            <div class="stat-icon">▦</div>
-            <div>
-                <div class="stat-value">02</div>
-                <div class="stat-label">Image Categories</div>
-            </div>
-        </div>
+        <div class="stat-label">IMAGE CATEGORIES</div>
+        <div class="stat-value">02</div>
+        <div class="stat-description">NORMAL · PNEUMONIA</div>
     </div>
     """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 11. UPLOAD AND PREVIEW
+# 14. IMAGE UPLOAD AND PREVIEW
 # =========================================================
 
-st.markdown("<br>", unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-heading">Image Retrieval</div>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<div class="section-caption">Upload a chest X-ray image to find visually similar images in the gallery.</div>',
+    unsafe_allow_html=True
+)
 
 upload_col, preview_col = st.columns(
     [1, 1],
-    gap="medium"
+    gap="large"
 )
 
 uploaded_file = None
+uploaded_image = None
 
 with upload_col:
 
-    with st.container(border=True):
-
-        st.markdown("""
-        <div style="display:flex;gap:12px;align-items:center;">
-            <span class="section-number">1</span>
-            <div>
-                <div class="section-title">Upload X-Ray Image</div>
-                <div class="section-desc">
-                    Select an image from your device.
-                </div>
-            </div>
+    st.markdown("""
+    <div class="panel">
+        <div class="panel-heading">01. Upload Image</div>
+        <div class="panel-description">
+            Select a chest X-ray image from your device.
         </div>
-        """, unsafe_allow_html=True)
+    </div>
+    """, unsafe_allow_html=True)
 
-        st.markdown("<br>", unsafe_allow_html=True)
+    uploaded_file = st.file_uploader(
+        "Choose X-ray image",
+        type=["jpg", "jpeg", "png"],
+        label_visibility="collapsed"
+    )
 
-        uploaded_file = st.file_uploader(
-            "Drag and drop or choose an image",
-            type=["jpg", "jpeg", "png"],
-            label_visibility="visible"
-        )
+    if uploaded_file is not None:
 
-        st.caption(
-            "Supported formats: JPG, JPEG, PNG"
-        )
+        try:
+
+            uploaded_image = Image.open(
+                BytesIO(uploaded_file.getvalue())
+            ).convert("RGB")
+
+            st.success("Image uploaded successfully.")
+
+        except Exception:
+
+            st.error("Unable to read the uploaded image.")
+            uploaded_image = None
 
 
 with preview_col:
 
-    with st.container(border=True):
+    st.markdown("""
+    <div class="panel">
+        <div class="panel-heading">02. Image Preview</div>
+        <div class="panel-description">
+            Preview the selected image before retrieval.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if uploaded_image is not None:
+
+        st.image(
+            uploaded_image,
+            caption=uploaded_file.name,
+            use_container_width=True
+        )
+
+    else:
 
         st.markdown("""
-        <div style="display:flex;gap:12px;align-items:center;">
-            <span class="section-number">2</span>
+        <div style="
+            background:#FBF9F8;
+            border:1px dashed #DCCBD0;
+            border-radius:13px;
+            min-height:210px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            text-align:center;
+            color:#A4979C;
+            font-size:12px;
+            padding:20px;">
             <div>
-                <div class="section-title">Image Preview</div>
-                <div class="section-desc">
-                    Review your selected X-ray image.
-                </div>
+                <div style="font-size:35px;margin-bottom:10px;">🩻</div>
+                <b>No image selected</b><br>
+                Your uploaded X-ray image will appear here.
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-        st.markdown("<br>", unsafe_allow_html=True)
-
-        if uploaded_file is not None:
-
-            preview_image = Image.open(
-                uploaded_file
-            ).convert("RGB")
-
-            st.image(
-                preview_image,
-                use_container_width=True
-            )
-
-            st.success(
-                f"Image loaded: {uploaded_file.name}"
-            )
-
-        else:
-
-            st.markdown("""
-            <div style="
-                height:150px;
-                background:#F5F8FD;
-                border:1px dashed #C6D9F5;
-                border-radius:12px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                text-align:center;
-                color:#8295B2;
-                font-size:12px;
-            ">
-                🩻 &nbsp; Image preview will appear here
-            </div>
-            """, unsafe_allow_html=True)
-
 
 # =========================================================
-# 12. RETRIEVAL ACTION BAR
+# 15. RETRIEVAL ACTION
 # =========================================================
 
 st.markdown("<br>", unsafe_allow_html=True)
 
-with st.container(border=True):
+action_col, setting_col = st.columns([3, 1])
 
-    action_left, action_button_col, action_right = st.columns(
-        [1.15, 1.2, 1.2],
-        vertical_alignment="center"
-    )
+with action_col:
 
-    with action_left:
+    st.markdown("""
+    <div style="
+        background:#F5E9ED;
+        border:1px solid #EAD8DE;
+        border-radius:12px;
+        padding:13px 17px;
+        color:#761F36;
+        font-size:12px;
+        line-height:1.6;">
+        <b>Ready to retrieve?</b><br>
+        The system will compare your uploaded image with
+        the existing gallery using cosine similarity.
+    </div>
+    """, unsafe_allow_html=True)
 
-        st.markdown("""
-        <div style="display:flex;gap:10px;align-items:center;">
-            <span class="section-number">3</span>
-            <div>
-                <div class="section-title" style="font-size:14px;">
-                    Find Similar Images
-                </div>
-                <div class="section-desc">
-                    Start the retrieval process.
-                </div>
+with setting_col:
+
+    st.markdown(
+        f"""
+        <div style="
+            background:white;
+            border:1px solid #EEE6E7;
+            border-radius:12px;
+            padding:13px;
+            text-align:center;">
+            <div style="font-size:10px;color:#91858A;">
+                CURRENT CONFIGURATION
+            </div>
+            <div style="font-size:14px;font-weight:800;color:#761F36;">
+                {html.escape(selected_model)}
+            </div>
+            <div style="font-size:10px;color:#91858A;">
+                Top-{top_k} · Cosine Similarity
             </div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+        unsafe_allow_html=True
+    )
 
-    with action_button_col:
 
-        search_button = st.button(
-            "⌕  Search Similar Images  →",
-            use_container_width=True,
-            disabled=uploaded_file is None
-        )
-
-    with action_right:
-
-        st.markdown(f"""
-        <div style="
-            border-left:2px solid #B7D2FA;
-            padding-left:13px;
-            font-size:10px;
-            color:#526D96;
-            line-height:1.8;
-        ">
-            <b>Using: {selected_model}</b> &nbsp; | &nbsp;
-            Top-{top_k} Results<br>
-            Similarity: Cosine Similarity
-        </div>
-        """, unsafe_allow_html=True)
+run_button = st.button(
+    "⌕  Find Similar X-Ray Images",
+    type="primary",
+    use_container_width=True,
+    disabled=uploaded_image is None
+)
 
 
 # =========================================================
-# 13. RUN RETRIEVAL
+# 16. SESSION SIGNATURE
 # =========================================================
 
-if search_button and uploaded_file is not None:
+if uploaded_image is not None:
 
-    file_hash = hashlib.md5(
-        uploaded_file.getvalue()
+    image_bytes = uploaded_file.getvalue()
+
+    image_hash = hashlib.md5(
+        image_bytes
     ).hexdigest()
 
-    signature = (
-        file_hash,
+    current_signature = (
+        image_hash,
         selected_model,
         top_k
     )
 
-    st.session_state["retrieval_signature"] = signature
-    st.session_state.pop("retrieval_results", None)
+else:
+
+    current_signature = None
+
+
+if run_button and uploaded_image is not None:
 
     try:
 
-        query_image = Image.open(
-            uploaded_file
-        ).convert("RGB")
-
         with st.spinner(
-            f"Searching gallery using {selected_model}..."
+            f"Searching similar images using {selected_model}..."
         ):
 
             start_time = time.time()
 
-            results = perform_retrieval(
-                query_image,
+            retrieval_results = perform_retrieval(
+                uploaded_image,
                 selected_model,
                 top_k
             )
 
             elapsed_time = time.time() - start_time
 
-        st.session_state["retrieval_results"] = results
-        st.session_state["retrieval_time"] = elapsed_time
+            st.session_state["retrieval_results"] = retrieval_results
+            st.session_state["retrieval_signature"] = current_signature
+            st.session_state["retrieval_time"] = elapsed_time
 
-        st.success("Image retrieval completed.")
+        st.success("Image retrieval completed successfully.")
 
     except Exception as error:
 
-        st.session_state.pop(
-            "retrieval_results",
-            None
+        st.error(
+            f"An error occurred during retrieval: {error}"
         )
-
-        st.error("Retrieval process failed.")
-        st.exception(error)
 
 
 # =========================================================
-# 14. DISPLAY RESULTS
+# 17. DISPLAY RETRIEVAL RESULTS
 # =========================================================
 
-if uploaded_file is not None:
+if (
+    current_signature is not None
+    and st.session_state.get("retrieval_signature") == current_signature
+):
 
-    current_hash = hashlib.md5(
-        uploaded_file.getvalue()
-    ).hexdigest()
+    results = st.session_state["retrieval_results"]
 
-    current_signature = (
-        current_hash,
-        selected_model,
-        top_k
+    retrieval_time = st.session_state["retrieval_time"]
+
+    st.markdown("---")
+
+    st.markdown(
+        '<div class="section-heading">Retrieval Results</div>',
+        unsafe_allow_html=True
     )
 
-    saved_signature = st.session_state.get(
-        "retrieval_signature"
+    st.markdown(
+        '<div class="section-caption">Images ranked by their cosine similarity to the uploaded query image.</div>',
+        unsafe_allow_html=True
     )
 
-    retrieval_results = st.session_state.get(
-        "retrieval_results"
+    metric1, metric2, metric3 = st.columns(3)
+
+    metric1.metric(
+        "Retrieved Images",
+        len(results)
     )
 
-    if (
-        retrieval_results is not None
-        and saved_signature == current_signature
-    ):
+    metric2.metric(
+        "Feature Extractor",
+        selected_model
+    )
 
-        st.markdown("<br>", unsafe_allow_html=True)
+    metric3.metric(
+        "Processing Time",
+        f"{retrieval_time:.2f} sec"
+    )
 
-        results_col, table_col = st.columns(
-            [2.3, 1],
-            gap="medium"
-        )
+    st.markdown("<br>", unsafe_allow_html=True)
 
-        # ---------------------------------------------
-        # RESULT GALLERY
-        # ---------------------------------------------
+    st.markdown(
+        '<div class="panel-heading">Similar Image Gallery</div>',
+        unsafe_allow_html=True
+    )
 
-        with results_col:
+    # Five cards per row.
+    # Top-10 automatically becomes two rows.
 
-            with st.container(border=True):
+    for start in range(0, len(results), 5):
 
-                st.markdown("""
-                <div class="section-title">
-                    ▥ &nbsp; Retrieval Results
-                </div>
-                <div class="section-desc">
-                    Images are ranked by highest similarity score.
-                </div>
-                """, unsafe_allow_html=True)
+        result_row = results[start:start + 5]
 
-                st.markdown("<br>", unsafe_allow_html=True)
+        result_columns = st.columns(5, gap="medium")
 
-                for start in range(
-                    0,
-                    len(retrieval_results),
-                    5
-                ):
+        for column, result in zip(result_columns, result_row):
 
-                    batch = retrieval_results[
-                        start:start + 5
-                    ]
+            with column:
 
-                    cols = st.columns(
-                        len(batch),
-                        gap="small"
+                try:
+
+                    result_image = load_gallery_image(
+                        result["Label"],
+                        result["Filename"]
                     )
 
-                    for col, result in zip(
-                        cols,
-                        batch
-                    ):
+                    st.image(
+                        result_image,
+                        use_container_width=True
+                    )
 
-                        with col:
+                    st.markdown(
+                        f"""
+                        <div class="result-card">
+                            <div class="result-rank">
+                                RANK #{result['Rank']}
+                            </div>
+                            <div style="margin-top:5px;">
+                                <span class="{
+                                    'normal-label'
+                                    if result['Label'] == 'NORMAL'
+                                    else 'pneumonia-label'
+                                }" style="font-size:10px;font-weight:800;">
+                                    {html.escape(str(result['Label']))}
+                                </span>
+                            </div>
+                            <div class="result-score">
+                                {result['Similarity'] * 100:.2f}%
+                            </div>
+                            <div style="
+                                color:#A1979B;
+                                font-size:9px;
+                                margin-top:3px;">
+                                Cosine Similarity
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-                            try:
+                except Exception as error:
 
-                                gallery_image = load_gallery_image(
-                                    result["Label"],
-                                    result["Filename"]
-                                )
-
-                                st.image(
-                                    gallery_image,
-                                    use_container_width=True
-                                )
-
-                                st.markdown(
-                                    f"""
-                                    <div class="result-rank">
-                                        #{result['Rank']}
-                                    </div>
-
-                                    <div style="
-                                        font-size:10px;
-                                        color:#526783;
-                                        margin-top:5px;
-                                        overflow-wrap:anywhere;
-                                    ">
-                                        {result['Filename']}
-                                    </div>
-
-                                    <span class="result-label
-                                    {'label-normal' if result['Label'] == 'NORMAL' else 'label-pneumonia'}">
-                                        {result['Label']}
-                                    </span>
-
-                                    <div class="result-score">
-                                        {result['Similarity'] * 100:.2f}%
-                                    </div>
-                                    """,
-                                    unsafe_allow_html=True
-                                )
-
-                                st.progress(
-                                    float(
-                                        np.clip(
-                                            result["Similarity"],
-                                            0,
-                                            1
-                                        )
-                                    )
-                                )
-
-                            except Exception:
-                                st.warning(
-                                    "Image could not be loaded."
-                                )
+                    st.warning(
+                        f"Unable to load image: {error}"
+                    )
 
 
-        # ---------------------------------------------
-        # RESULT DETAILS
-        # ---------------------------------------------
+    # =====================================================
+    # RESULTS TABLE
+    # =====================================================
 
-        with table_col:
+    st.markdown("<br>", unsafe_allow_html=True)
 
-            with st.container(border=True):
+    st.markdown(
+        '<div class="section-heading">Detailed Results</div>',
+        unsafe_allow_html=True
+    )
 
-                st.markdown(
-                    "### Result Details"
-                )
+    results_df = pd.DataFrame(results)
 
-                results_df = pd.DataFrame(
-                    retrieval_results
-                )
+    results_df["Similarity (%)"] = (
+        results_df["Similarity"] * 100
+    ).round(2)
 
-                results_df["Similarity (%)"] = (
-                    results_df["Similarity"] * 100
-                ).round(2)
+    display_df = results_df[
+        [
+            "Rank",
+            "Filename",
+            "Label",
+            "Similarity (%)"
+        ]
+    ]
 
-                display_df = results_df[
-                    [
-                        "Rank",
-                        "Filename",
-                        "Label",
-                        "Similarity (%)"
-                    ]
-                ]
+    st.dataframe(
+        display_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Rank": st.column_config.NumberColumn(
+                "Rank",
+                width="small"
+            ),
+            "Filename": st.column_config.TextColumn(
+                "Image Filename",
+                width="large"
+            ),
+            "Label": st.column_config.TextColumn(
+                "Category",
+                width="medium"
+            ),
+            "Similarity (%)": st.column_config.ProgressColumn(
+                "Similarity",
+                format="%.2f%%",
+                min_value=0,
+                max_value=100
+            )
+        }
+    )
 
-                st.dataframe(
-                    display_df,
-                    use_container_width=True,
-                    hide_index=True,
-                    height=300
-                )
+    # CSV DOWNLOAD
 
-                csv_data = display_df.to_csv(
-                    index=False
-                ).encode("utf-8")
+    csv_data = display_df.to_csv(
+        index=False
+    ).encode("utf-8")
 
-                st.download_button(
-                    "↓ Download CSV",
-                    data=csv_data,
-                    file_name="radial_retrieval_results.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+    st.download_button(
+        label="↓  Download Results (CSV)",
+        data=csv_data,
+        file_name="radial_retrieval_results.csv",
+        mime="text/csv"
+    )
 
-                st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
 
-                st.markdown(
-                    f"""
-                    <div class="section-desc">
-                        <b>Model:</b> {selected_model}<br>
-                        <b>Retrieved:</b> {len(retrieval_results)} images<br>
-                        <b>Execution:</b> {st.session_state.get("retrieval_time", 0):.2f} seconds
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
-
-
-        # ---------------------------------------------
-        # DISCLAIMER
-        # ---------------------------------------------
-
-        st.markdown("<br>", unsafe_allow_html=True)
-
-        st.markdown("""
-        <div class="disclaimer">
-            <b>🛡 Research Disclaimer:</b>
-            Similarity scores represent feature similarity between
-            images. They do not indicate diagnostic certainty or
-            clinical confidence. This system is intended for research
-            and image retrieval purposes, not as a replacement for
-            professional medical interpretation.
-        </div>
-        """, unsafe_allow_html=True)
+    st.markdown("""
+    <div class="info-box">
+        <b>Important Note</b><br>
+        The similarity score represents the feature similarity
+        between the uploaded image and the retrieved gallery image.
+        It does not represent diagnostic confidence and should not
+        be interpreted as a medical diagnosis.
+    </div>
+    """, unsafe_allow_html=True)
 
 
 # =========================================================
-# 15. FOOTER
+# 18. FOOTER
 # =========================================================
 
 st.markdown("""
 <div class="footer">
-    <b style="color:#3478E5;">RADIAL</b>
-    &nbsp; · &nbsp; Chest X-Ray Image Retrieval System
-    <span style="float:right;">Medical Imaging Research · 2026</span>
+    <hr>
+    <b style="color:#761F36;">RADIAL</b>
+    &nbsp; | &nbsp;
+    Chest X-Ray Image Retrieval Platform
+    <br><br>
+    Developed for academic and research purposes.
 </div>
 """, unsafe_allow_html=True)
