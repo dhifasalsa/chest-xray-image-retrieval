@@ -835,60 +835,48 @@ st.markdown(
 
 st.markdown(
     '<div class="section-description">'
-    'Choose the feature extractor and the number of similar images to retrieve.'
+    'Configure your feature extractor and retrieval preferences.'
     '</div>',
     unsafe_allow_html=True
 )
 
-settings_col1, settings_col2, settings_col3 = st.columns(
-    [1.2, 1, 1.2],
-    gap="medium"
-)
+with st.container(border=True):
 
-with settings_col1:
-
-    selected_model = st.selectbox(
-        "Feature Extractor",
-        ["CNN", "MobileNetV2", "DenseNet121"],
-        index=0,
-        key="selected_model"
+    settings_col1, settings_col2, settings_col3 = st.columns(
+        [1.2, 1, 1.2],
+        gap="medium"
     )
 
-with settings_col2:
+    with settings_col1:
+        selected_model = st.selectbox(
+            "Feature Extractor",
+            ["CNN", "MobileNetV2", "DenseNet121"],
+            index=0,
+            key="selected_model"
+        )
 
-    top_k = st.selectbox(
-        "Number of Results",
-        [5, 10],
-        index=0,
-        key="selected_top_k"
+    with settings_col2:
+        top_k = st.selectbox(
+            "Number of Results",
+            [5, 10],
+            index=0,
+            key="selected_top_k"
+        )
+
+    with settings_col3:
+        st.markdown(
+            "<div style='height:27px'></div>",
+            unsafe_allow_html=True
+        )
+        st.markdown("**Similarity Method**")
+        st.info("Cosine Similarity", icon="🔎")
+
+    st.divider()
+
+    st.markdown(
+        f"**Current Configuration:** `{selected_model}` · "
+        f"`Top-{top_k}` Results · `Cosine Similarity`"
     )
-
-with settings_col3:
-
-    st.markdown("""
-    <div style="
-        background:#FFFFFF;
-        border:1px solid #EEE6E8;
-        border-radius:10px;
-        padding:10px 13px;
-        margin-top:27px;
-        min-height:43px;">
-        <div style="
-            color:#9A858C;
-            font-size:9px;
-            font-weight:800;
-            letter-spacing:1px;">
-            SIMILARITY METHOD
-        </div>
-        <div style="
-            color:#761F36;
-            font-size:13px;
-            font-weight:800;
-            margin-top:3px;">
-            Cosine Similarity
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
 
 
 # =========================================================
@@ -902,7 +890,7 @@ st.markdown(
 
 st.markdown(
     '<div class="section-description">'
-    'Upload a chest X-ray image as the query image for retrieval.'
+    'Upload a chest X-ray image to find visually similar images.'
     '</div>',
     unsafe_allow_html=True
 )
@@ -917,97 +905,88 @@ uploaded_image = None
 
 with upload_col:
 
-    st.markdown("""
-    <div class="panel">
-        <div class="panel-title">Upload Image</div>
-        <div class="panel-description">
-            Select an X-ray image from your device.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.container(border=True):
 
-    uploaded_file = st.file_uploader(
-        "Choose an image",
-        type=["jpg", "jpeg", "png"],
-        label_visibility="collapsed",
-        key="xray_uploader"
-    )
+        st.markdown("**Upload Image**")
+        st.caption("Select a JPG, JPEG, or PNG image.")
 
-    if uploaded_file is not None:
+        uploaded_file = st.file_uploader(
+            "Choose an image",
+            type=["jpg", "jpeg", "png"],
+            label_visibility="collapsed",
+            key="xray_uploader"
+        )
 
-        try:
+        if uploaded_file is not None:
+            try:
+                uploaded_image = Image.open(
+                    BytesIO(uploaded_file.getvalue())
+                ).convert("RGB")
 
-            uploaded_image = Image.open(
-                BytesIO(uploaded_file.getvalue())
-            ).convert("RGB")
+                st.success("Image uploaded successfully.")
 
-            st.success("Image uploaded successfully.")
-
-        except Exception:
-
-            st.error("The uploaded file could not be opened.")
-            uploaded_image = None
+            except Exception:
+                st.error("The uploaded file could not be opened.")
+                uploaded_image = None
 
 
 with preview_col:
 
-    st.markdown("""
-    <div class="panel">
-        <div class="panel-title">Image Preview</div>
-        <div class="panel-description">
-            Preview of the selected chest X-ray image.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    with st.container(border=True):
 
-    if uploaded_image is not None:
+        st.markdown("**Image Preview**")
+        st.caption("Preview of your selected X-ray image.")
 
-        # Thumbnail hanya untuk tampilan preview.
-        # Gambar asli tetap digunakan untuk proses retrieval.
-        preview_image = uploaded_image.copy()
-        preview_image.thumbnail((320, 320))
+        if uploaded_image is not None:
 
-        image_left, image_center, image_right = st.columns(
-            [1, 3, 1]
-        )
+            preview_image = uploaded_image.copy()
+            preview_image.thumbnail((320, 320))
 
-        with image_center:
-
-            st.image(
-                preview_image,
-                caption=uploaded_file.name,
-                width=300
+            image_left, image_center, image_right = st.columns(
+                [1, 3, 1]
             )
 
-    else:
+            with image_center:
+                st.image(
+                    preview_image,
+                    caption=uploaded_file.name,
+                    width=300
+                )
 
-        st.markdown("""
-        <div style="
-            background:#FCFAFA;
-            border:1.5px dashed #E2D3D8;
-            border-radius:13px;
-            min-height:180px;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            text-align:center;
-            padding:20px;">
-            <div>
+        else:
+            st.markdown(
+                """
                 <div style="
-                    color:#761F36;
-                    font-size:14px;
-                    font-weight:750;">
-                    No image selected
+                    background:#FCFAFA;
+                    border:1px dashed #D9BEC6;
+                    border-radius:10px;
+                    min-height:150px;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    text-align:center;
+                    padding:20px;
+                ">
+                    <div>
+                        <div style="
+                            color:#761F36;
+                            font-size:13px;
+                            font-weight:700;
+                        ">
+                            No image selected
+                        </div>
+                        <div style="
+                            color:#A3979B;
+                            font-size:11px;
+                            margin-top:6px;
+                        ">
+                            Uploaded image preview will appear here.
+                        </div>
+                    </div>
                 </div>
-                <div style="
-                    color:#A3979B;
-                    font-size:11px;
-                    margin-top:7px;">
-                    Your uploaded image preview will appear here.
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+                """,
+                unsafe_allow_html=True
+            )
 
 
 # =========================================================
@@ -1024,10 +1003,10 @@ run_button = st.button(
 )
 
 if uploaded_image is None:
-
     st.caption(
         "Upload an X-ray image first to start the retrieval process."
     )
+
 
 
 # =========================================================
