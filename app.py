@@ -1163,6 +1163,11 @@ if (
 # 18. FOOTER
 # =========================================================
 
+
+# =========================================================
+# 18. FOOTER
+# =========================================================
+
 st.markdown("""
 <div class="footer">
     <hr>
@@ -1173,3 +1178,4 @@ st.markdown("""
     Developed for academic and research purposes.
 </div>
 """, unsafe_allow_html=True)
+
