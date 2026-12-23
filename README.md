@@ -96,6 +96,7 @@ RADIAL dikembangkan untuk keperluan akademik dan penelitian. Hasil pencarian men
 
 ---
 
-**Author:** [dhifasalsa](https://github.com/dhifasalsa)
+**Author:** [Nadhifa Fairuz S - 2023_003](https://github.com/dhifasalsa)
+[Elsa Dewi R.s - _2023-011](https://github.com/Soncielblue).
 
 **Hugging Face:** [dhifasalsa](https://huggingface.co/dhifasalsa)
