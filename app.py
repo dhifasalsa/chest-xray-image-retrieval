@@ -53,25 +53,21 @@ PNEUMONIA_TOTAL = 3876
 
 
 # =========================================================
-# 3. ORIGINAL EXPERIMENT RESULTS
+# 3. EXPERIMENT RESULTS DATA
 # =========================================================
 
 experiment_results = pd.DataFrame([
     ["CNN", "Cosine", 0.7456, 0.7466, 0.7403, 0.7393, 0.7065, 0.7478, 0.6672],
     ["CNN", "Euclidean", 0.7440, 0.7408, 0.7424, None, 0.6997, 0.7227, 0.6713],
-
     ["MobileNetV2", "Cosine", 0.8400, 0.8246, 0.8222, 0.8198, 0.7780, 0.6895, 0.7708],
     ["MobileNetV2", "Euclidean", 0.8496, 0.8403, 0.8386, None, 0.7900, 0.6871, 0.7984],
-
     ["DenseNet121", "Cosine", 0.8464, 0.8400, 0.8310, 0.8225, 0.7843, 0.7046, 0.7884],
     ["DenseNet121", "Euclidean", 0.8496, 0.8278, 0.8206, None, 0.7722, 0.6985, 0.7734],
-
     ["Random Baseline", "Cosine", 0.5760, 0.5677, 0.5638, 0.5633, 0.4339, 0.5619, 0.5015],
 ], columns=[
     "Model", "Similarity Method", "P@1", "P@5",
     "P@10", "P@20", "mAP@10", "mAP", "Macro P@10"
 ])
-
 
 class_results = pd.DataFrame([
     ["CNN", 0.3761, 0.9583, 0.6672],
@@ -80,13 +76,11 @@ class_results = pd.DataFrame([
     ["Random Baseline", 0.2534, 0.7496, 0.5015]
 ], columns=["Model", "NORMAL", "PNEUMONIA", "Macro P@10"])
 
-
 extraction_time = pd.DataFrame([
     ["CNN", 46.1],
     ["MobileNetV2", 47.4],
     ["DenseNet121", 96.5]
 ], columns=["Model", "Time"])
-
 
 search_time = pd.DataFrame([
     ["CNN", 0.5094],
@@ -102,31 +96,43 @@ search_time = pd.DataFrame([
 st.markdown("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
-html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
+:root {
+    --maroon: #761F36;
+    --dark-maroon: #5E162A;
+    --soft-maroon: #F3E9EC;
+    --yellow: #E8C66A;
+    --page-bg: #F8F6F5;
+    --card-bg: #FFFFFF;
+    --text-main: #40373A;
+    --text-muted: #827579;
+    --border: #EAE3E3;
+}
+
+html, body, [class*="css"], [data-testid="stMarkdownContainer"] {
+    font-family: 'Manrope', sans-serif !important;
 }
 
 .stApp {
-    background: #F8F6F5;
+    background: var(--page-bg);
 }
 
 .block-container {
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
+    padding-top: 1.7rem;
+    padding-bottom: 2.5rem;
     max-width: 1500px;
 }
 
 /* SIDEBAR */
 
 section[data-testid="stSidebar"] {
-    background: #E9E1E3;
-    border-right: 1px solid #D8C9CD;
+    background: #D3C3C7;
+    border-right: 1px solid #C5B1B7;
 }
 
 section[data-testid="stSidebar"] .block-container {
-    padding-top: 1.5rem;
+    padding-top: 1.8rem;
 }
 
 .sidebar-logo {
@@ -137,20 +143,20 @@ section[data-testid="stSidebar"] .block-container {
 }
 
 .sidebar-subtitle {
-    color: #88777D;
+    color: #76666B;
     font-size: 10px;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
     font-weight: 700;
-    margin-top: -5px;
+    margin-top: -3px;
 }
 
 .sidebar-section {
     font-size: 10px;
     font-weight: 800;
-    color: #88777D;
-    letter-spacing: 1.5px;
-    margin-top: 25px;
-    margin-bottom: 8px;
+    color: #76666B;
+    letter-spacing: 1.4px;
+    margin-top: 27px;
+    margin-bottom: 10px;
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] {
@@ -159,75 +165,116 @@ section[data-testid="stSidebar"] div[role="radiogroup"] {
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label {
     background: transparent;
-    border-radius: 9px;
-    padding: 10px 12px;
-    color: #62565A;
+    border-radius: 12px;
+    padding: 10px 13px;
+    color: #51464A;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
+    transition: background 0.2s ease;
+}
+
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background: rgba(255,255,255,0.35);
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-    background: #F5E9ED;
+    background: #F5EAED;
     color: #761F36;
-    border-left: 3px solid #761F36;
+    border: 1px solid #E6D5DA;
+}
+
+/* HERO */
+
+.hero-container {
+    background: linear-gradient(115deg, #5E162A 0%, #761F36 65%, #8A344B 100%);
+    padding: 32px 36px;
+    border-radius: 19px;
+    position: relative;
+    overflow: hidden;
+    min-height: 165px;
+    box-sizing: border-box;
+}
+
+.hero-eyebrow {
+    color: #E8C66A;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.hero-title {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    letter-spacing: -0.7px;
+}
+
+.hero-subtitle {
+    color: #F1DDE2;
+    font-size: 13px;
+    max-width: 680px;
+    line-height: 1.8;
 }
 
 /* SECTION */
 
 .section-title {
     color: #761F36;
-    font-size: 23px;
+    font-size: 21px;
     font-weight: 800;
-    margin-bottom: 3px;
+    letter-spacing: -0.4px;
+    margin-bottom: 5px;
 }
 
 .section-description {
-    color: #887C80;
-    font-size: 13px;
-    margin-bottom: 20px;
+    color: #827579;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 19px;
 }
 
-/* METRIC */
+/* METRIC CARD */
 
 .metric-card {
     background: #FFFFFF;
-    border: 1px solid #EEE6E6;
-    border-left: 4px solid #F2C94C;
-    border-radius: 12px;
-    padding: 17px 18px;
-    min-height: 112px;
-    height: 112px;
+    border: 1px solid #EAE3E3;
+    border-radius: 16px;
+    padding: 19px 20px;
+    min-height: 116px;
     box-sizing: border-box;
 }
 
 .metric-label {
-    color: #8A7C80;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .5px;
+    color: #827579;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
 }
 
 .metric-value {
     color: #761F36;
     font-size: 27px;
     font-weight: 800;
-    margin-top: 8px;
+    margin-top: 9px;
+    letter-spacing: -0.7px;
 }
 
 .metric-note {
-    color: #A69A9D;
+    color: #A09397;
     font-size: 10px;
-    margin-top: 3px;
+    margin-top: 4px;
 }
 
 /* INFO CARD */
 
 .info-card {
     background: #FFFFFF;
-    border: 1px solid #EEE6E6;
-    border-radius: 12px;
-    padding: 18px;
-    height: 100%;
+    border: 1px solid #EAE3E3;
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 115px;
     box-sizing: border-box;
 }
 
@@ -235,13 +282,21 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     color: #761F36;
     font-size: 14px;
     font-weight: 800;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
 }
 
 .info-card-text {
     color: #76696D;
     font-size: 12px;
-    line-height: 1.7;
+    line-height: 1.8;
+}
+
+/* STREAMLIT CONTAINERS */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    border: 1px solid #EAE3E3 !important;
+    border-radius: 16px !important;
+    background: #FFFFFF;
 }
 
 /* BUTTON */
@@ -250,9 +305,11 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
     background: #761F36 !important;
     color: #FFFFFF !important;
     border: 1px solid #761F36 !important;
-    border-radius: 9px !important;
-    font-weight: 700 !important;
+    border-radius: 11px !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 800 !important;
     min-height: 43px;
+    transition: all 0.2s ease;
 }
 
 .stButton > button p,
@@ -267,55 +324,79 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
 }
 
 .stDownloadButton > button {
-    background: #F2C94C !important;
+    background: #F0E2B8 !important;
     color: #5E162A !important;
-    border: none !important;
-    border-radius: 9px !important;
+    border: 1px solid #E6D5A4 !important;
+    border-radius: 11px !important;
+    font-family: 'Manrope', sans-serif !important;
     font-weight: 800 !important;
 }
+
+.stDownloadButton > button p,
+.stDownloadButton > button span {
+    color: #5E162A !important;
+}
+
+/* INPUTS */
 
 .stSelectbox label,
 .stSlider label,
 .stFileUploader label {
     color: #51464A !important;
-    font-weight: 700 !important;
+    font-weight: 750 !important;
     font-size: 12px !important;
 }
 
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    border-color: #EAE2E3;
-    border-radius: 12px;
+.stSelectbox div[data-baseweb="select"] > div {
+    border-radius: 10px;
+    border-color: #E5DCDD;
 }
 
+.stTextInput input {
+    border-radius: 10px;
+}
+
+/* RESULT LABELS */
+
 .result-normal {
-    background: #E7F3EA;
+    background: #E8F1E9;
     color: #34764A;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 10px;
     font-weight: 800;
     display: inline-block;
 }
 
 .result-pneumonia {
-    background: #FFF0E4;
-    color: #B66B31;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 11px;
+    background: #F9EDE3;
+    color: #A96432;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 10px;
     font-weight: 800;
     display: inline-block;
 }
+
+/* TABLE */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #EAE3E3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* FOOTER */
 
 .footer {
     text-align: center;
     color: #A39498;
     font-size: 10px;
-    padding: 20px 0 5px 0;
+    padding: 25px 0 5px 0;
 }
 
 hr {
-    border-color: #EAE2E3;
+    border-color: #EAE3E3;
 }
 
 </style>
@@ -329,40 +410,16 @@ hr {
 def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
 
     hero_html = f"""
-    <div style="
-        background:linear-gradient(115deg,#5E162A 0%,#761F36 65%,#91364D 100%);
-        padding:30px 34px;
-        border-radius:16px;
-        position:relative;
-        overflow:hidden;
-        min-height:165px;
-        font-family:Arial,sans-serif;
-    ">
-        <div style="
-            color:#F2C94C;
-            font-size:10px;
-            font-weight:800;
-            letter-spacing:2px;
-            margin-bottom:12px;
-        ">
+    <div class="hero-container">
+        <div class="hero-eyebrow">
             {html.escape(eyebrow)}
         </div>
 
-        <div style="
-            color:white;
-            font-size:30px;
-            font-weight:800;
-            margin-bottom:9px;
-        ">
+        <div class="hero-title">
             {html.escape(title)}
         </div>
 
-        <div style="
-            color:#F1DDE2;
-            font-size:13px;
-            max-width:680px;
-            line-height:1.7;
-        ">
+        <div class="hero-subtitle">
             {html.escape(subtitle)}
         </div>
 
@@ -370,7 +427,7 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
             position:absolute;
             right:35px;
             top:15px;
-            color:rgba(255,255,255,0.08);
+            color:rgba(255,255,255,0.07);
             font-size:105px;
             font-weight:800;
         ">X</div>
@@ -379,9 +436,9 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
             position:absolute;
             bottom:0;
             right:0;
-            width:110px;
-            height:5px;
-            background:#F2C94C;
+            width:90px;
+            height:4px;
+            background:#E8C66A;
         "></div>
     </div>
     """
@@ -578,6 +635,7 @@ def perform_retrieval(image, model_name, top_k, similarity_method):
         )[0]
 
         sorted_indices = np.argsort(scores)[::-1]
+
         score_name = "Similarity"
 
     else:
@@ -588,6 +646,7 @@ def perform_retrieval(image, model_name, top_k, similarity_method):
         )
 
         sorted_indices = np.argsort(scores)
+
         score_name = "Distance"
 
     results = []
@@ -633,7 +692,7 @@ with st.sidebar:
     page = st.radio(
         "Navigation",
         [
-            "Beranda",
+            "Overview",
             "Image Retrieval",
             "Experiment Results"
         ],
@@ -645,10 +704,10 @@ with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-section">SYSTEM INFORMATION</div>
-        <div style="color:#761F36;font-size:12px;font-weight:700;">
+        <div style="color:#761F36;font-size:12px;font-weight:800;">
             RADIAL v1.0
         </div>
-        <div style="color:#88777D;font-size:10px;margin-top:5px;line-height:1.6;">
+        <div style="color:#76666B;font-size:10px;margin-top:6px;line-height:1.8;">
             Platform pencarian gambar Chest X-Ray
             <br>
             CNN · MobileNetV2 · DenseNet121
@@ -659,15 +718,15 @@ with st.sidebar:
 
 
 # =========================================================
-# 10. BERANDA + GALLERY OVERVIEW
+# 10. OVERVIEW + GALLERY OVERVIEW
 # =========================================================
 
-if page == "Beranda":
+if page == "Overview":
 
     show_hero(
-        "Chest X-Ray Image Retrieval",
-        "Platform pencarian gambar rontgen dada berdasarkan kemiripan fitur visual menggunakan model deep learning.",
-        "WELCOME TO RADIAL"
+        "Overview",
+        "Mengenal RADIAL, sistem pencarian gambar rontgen dada berdasarkan kemiripan fitur visual menggunakan model deep learning.",
+        "RADIAL PLATFORM"
     )
 
     st.write("")
@@ -728,34 +787,34 @@ if page == "Beranda":
         width:100%;
         box-sizing:border-box;
     ">
-        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EEE6E6;border-radius:12px;padding:17px;">
-            <div style="color:#F2C94C;font-size:25px;font-weight:800;">01</div>
+        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
+            <div style="color:#B58D40;font-size:24px;font-weight:800;">01</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Upload Image</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.6;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
                 Unggah gambar rontgen dada sebagai gambar masukan.
             </div>
         </div>
 
-        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EEE6E6;border-radius:12px;padding:17px;">
-            <div style="color:#F2C94C;font-size:25px;font-weight:800;">02</div>
+        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
+            <div style="color:#B58D40;font-size:24px;font-weight:800;">02</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Feature Extraction</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.6;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
                 Model mengekstraksi fitur visual dari gambar.
             </div>
         </div>
 
-        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EEE6E6;border-radius:12px;padding:17px;">
-            <div style="color:#F2C94C;font-size:25px;font-weight:800;">03</div>
+        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
+            <div style="color:#B58D40;font-size:24px;font-weight:800;">03</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Similarity Comparison</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.6;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
                 Bandingkan fitur gambar dengan embedding galeri.
             </div>
         </div>
 
-        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EEE6E6;border-radius:12px;padding:17px;">
-            <div style="color:#F2C94C;font-size:25px;font-weight:800;">04</div>
+        <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
+            <div style="color:#B58D40;font-size:24px;font-weight:800;">04</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">View Results</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.6;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
                 Tampilkan gambar dengan kemiripan tertinggi.
             </div>
         </div>
@@ -793,8 +852,6 @@ if page == "Beranda":
 
     st.write("")
     st.divider()
-
-    # GALLERY OVERVIEW DIGABUNG KE BERANDA
 
     show_section_title(
         "Gallery Overview",
@@ -846,7 +903,7 @@ if page == "Beranda":
                 <div class="info-card-text">{NORMAL_TOTAL:,} gambar</div>
                 <hr>
                 <div class="info-card-title">PNEUMONIA</div>
-                <div style="color:#B66B31;font-size:25px;font-weight:800;">{pneumonia_percentage:.2f}%</div>
+                <div style="color:#A96432;font-size:25px;font-weight:800;">{pneumonia_percentage:.2f}%</div>
                 <div class="info-card-text">{PNEUMONIA_TOTAL:,} gambar</div>
             </div>
             """,
@@ -982,8 +1039,6 @@ elif page == "Image Retrieval":
 
     st.write("")
 
-    # UPLOAD, PREVIEW, FIND DALAM SATU PANEL
-
     with st.container(border=True):
 
         st.markdown(
@@ -1057,7 +1112,7 @@ elif page == "Image Retrieval":
                 """
                 <div style="
                     border:1.5px dashed #CDB9BF;
-                    border-radius:10px;
+                    border-radius:14px;
                     background:#FAF7F7;
                     padding:22px 15px;
                     text-align:center;
@@ -1082,8 +1137,6 @@ elif page == "Image Retrieval":
             disabled=query_image is None
         )
 
-    # SESSION STATE
-
     if "retrieval_results" not in st.session_state:
         st.session_state.retrieval_results = None
 
@@ -1093,7 +1146,6 @@ elif page == "Image Retrieval":
     if uploaded_file is not None and query_image is not None:
 
         image_bytes = uploaded_file.getvalue()
-
         image_hash = hashlib.md5(image_bytes).hexdigest()
 
         current_signature = (
@@ -1290,13 +1342,13 @@ elif page == "Image Retrieval":
     st.markdown(
         """
         <div style="
-            background:#FFF7DE;
-            border-left:4px solid #F2C94C;
-            padding:13px 16px;
-            border-radius:8px;
+            background:#F7F0DE;
+            border:1px solid #EDE1C2;
+            padding:14px 17px;
+            border-radius:14px;
             color:#78632B;
             font-size:11px;
-            line-height:1.7;
+            line-height:1.8;
         ">
             <b>Important Notice</b><br>
             Hasil pencarian didasarkan pada kemiripan fitur visual gambar.
@@ -1310,7 +1362,7 @@ elif page == "Image Retrieval":
 
 # =========================================================
 # 12. EXPERIMENT RESULTS
-# DIKEMBALIKAN KE TAMPILAN AWAL
+# VERSI AWAL
 # =========================================================
 
 elif page == "Experiment Results":
@@ -1331,17 +1383,27 @@ elif page == "Experiment Results":
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        metric_card("FEATURE EXTRACTORS", "3", "CNN, MobileNetV2, DenseNet121")
+        metric_card(
+            "FEATURE EXTRACTORS",
+            "3",
+            "CNN, MobileNetV2, DenseNet121"
+        )
 
     with col2:
-        metric_card("SIMILARITY METHODS", "2", "Cosine dan Euclidean")
+        metric_card(
+            "SIMILARITY METHODS",
+            "2",
+            "Cosine dan Euclidean"
+        )
 
     with col3:
-        metric_card("EXPERIMENT CONFIGURATIONS", "7", "Termasuk Random Baseline")
+        metric_card(
+            "EXPERIMENT CONFIGURATIONS",
+            "7",
+            "Termasuk Random Baseline"
+        )
 
     st.write("")
-
-    # OVERALL PERFORMANCE
 
     show_section_title(
         "Overall Performance",
@@ -1370,8 +1432,6 @@ elif page == "Experiment Results":
     )
 
     st.write("")
-
-    # SIMILARITY METHOD COMPARISON
 
     show_section_title(
         "Similarity Method Comparison",
@@ -1446,8 +1506,6 @@ elif page == "Experiment Results":
 
     st.write("")
 
-    # CLASS-BASED EVALUATION - VERSI AWAL
-
     show_section_title(
         "Class-Based Evaluation",
         "Perbandingan Precision@10 untuk kelas NORMAL dan PNEUMONIA pada Cosine Similarity."
@@ -1473,8 +1531,6 @@ elif page == "Experiment Results":
     )
 
     st.write("")
-
-    # COMPUTATIONAL PERFORMANCE
 
     show_section_title(
         "Computational Performance",
@@ -1514,8 +1570,6 @@ elif page == "Experiment Results":
         )
 
     st.write("")
-
-    # KEY FINDINGS
 
     show_section_title(
         "Key Findings",
@@ -1561,13 +1615,13 @@ elif page == "Experiment Results":
     st.markdown(
         """
         <div style="
-            background:#FFF7DE;
-            border-left:4px solid #F2C94C;
-            padding:13px 16px;
-            border-radius:8px;
+            background:#F7F0DE;
+            border:1px solid #EDE1C2;
+            padding:14px 17px;
+            border-radius:14px;
             color:#78632B;
             font-size:11px;
-            line-height:1.7;
+            line-height:1.8;
         ">
             <b>Evaluation Note</b><br>
             Evaluasi dilakukan berdasarkan kesamaan label kelas antara
