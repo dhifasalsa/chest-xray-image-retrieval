@@ -679,14 +679,13 @@ with st.sidebar:
     st.caption("Version 1.0")
 
 
+
 # =========================================================
 # 12. MAIN DASHBOARD
 # =========================================================
 
-
-st.markdown("""
+hero_html = """
 <div class="hero">
-
     <div class="hero-eyebrow">
         RADIOLOGY IMAGE ANALYSIS PLATFORM
     </div>
@@ -706,9 +705,11 @@ st.markdown("""
     <div class="hero-tag">
         DEEP LEARNING · IMAGE RETRIEVAL
     </div>
-
 </div>
-""", unsafe_allow_html=True)
+"""
+
+st.markdown(hero_html, unsafe_allow_html=True)
+
 
 
 # =========================================================
