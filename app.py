@@ -407,19 +407,47 @@ hr {
 # 5. UI HELPERS
 # =========================================================
 
+
 def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
 
     hero_html = f"""
-    <div class="hero-container">
-        <div class="hero-eyebrow">
+    <div style="
+        background:linear-gradient(115deg,#5E162A 0%,#761F36 65%,#91364D 100%);
+        padding:30px 34px;
+        border-radius:19px;
+        position:relative;
+        overflow:hidden;
+        min-height:165px;
+        box-sizing:border-box;
+        font-family:'Manrope',sans-serif;
+    ">
+
+        <div style="
+            color:#E8C66A;
+            font-size:10px;
+            font-weight:800;
+            letter-spacing:2px;
+            margin-bottom:12px;
+        ">
             {html.escape(eyebrow)}
         </div>
 
-        <div class="hero-title">
+        <div style="
+            color:#FFFFFF;
+            font-size:30px;
+            font-weight:800;
+            margin-bottom:9px;
+            letter-spacing:-0.7px;
+        ">
             {html.escape(title)}
         </div>
 
-        <div class="hero-subtitle">
+        <div style="
+            color:#F1DDE2;
+            font-size:13px;
+            max-width:680px;
+            line-height:1.8;
+        ">
             {html.escape(subtitle)}
         </div>
 
@@ -427,23 +455,31 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
             position:absolute;
             right:35px;
             top:15px;
-            color:rgba(255,255,255,0.07);
+            color:rgba(255,255,255,0.08);
             font-size:105px;
             font-weight:800;
-        ">X</div>
+        ">
+            X
+        </div>
 
         <div style="
             position:absolute;
             bottom:0;
             right:0;
-            width:90px;
-            height:4px;
+            width:110px;
+            height:5px;
             background:#E8C66A;
         "></div>
+
     </div>
     """
 
-    components.html(hero_html, height=185)
+    components.html(
+        hero_html,
+        height=185,
+        scrolling=False
+    )
+
 
 
 def show_section_title(title, description=""):
