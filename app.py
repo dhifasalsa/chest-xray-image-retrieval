@@ -1,4 +1,3 @@
-
 import streamlit as st
 import streamlit.components.v1 as components
 import tensorflow as tf
@@ -112,6 +111,7 @@ st.markdown("""
 
 html, body, [class*="css"], [data-testid="stMarkdownContainer"] {
     font-family: 'Manrope', sans-serif !important;
+    font-weight: 600 !important;
 }
 
 .stApp {
@@ -127,8 +127,8 @@ html, body, [class*="css"], [data-testid="stMarkdownContainer"] {
 /* SIDEBAR */
 
 section[data-testid="stSidebar"] {
-    background: #D3C3C7;
-    border-right: 1px solid #C5B1B7;
+    background: linear-gradient(160deg, #5E162A 0%, #761F36 72%, #873149 100%);
+    border-right: 1px solid #4E1223;
 }
 
 section[data-testid="stSidebar"] .block-container {
@@ -139,11 +139,11 @@ section[data-testid="stSidebar"] .block-container {
     font-size: 27px;
     font-weight: 800;
     letter-spacing: 2px;
-    color: #761F36;
+    color: #FFFFFF;
 }
 
 .sidebar-subtitle {
-    color: #76666B;
+    color: #F1DDE2;
     font-size: 10px;
     letter-spacing: 1.4px;
     font-weight: 700;
@@ -153,7 +153,7 @@ section[data-testid="stSidebar"] .block-container {
 .sidebar-section {
     font-size: 10px;
     font-weight: 800;
-    color: #76666B;
+    color: #E8C66A;
     letter-spacing: 1.4px;
     margin-top: 27px;
     margin-bottom: 10px;
@@ -167,20 +167,20 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label {
     background: transparent;
     border-radius: 12px;
     padding: 10px 13px;
-    color: #51464A;
+    color: #FFFFFF;
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 750;
     transition: background 0.2s ease;
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
-    background: rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-    background: #F5EAED;
-    color: #761F36;
-    border: 1px solid #E6D5DA;
+    background: #E8C66A;
+    color: #5E162A;
+    border: 1px solid #F0D98E;
 }
 
 /* HERO */
@@ -231,6 +231,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
 .section-description {
     color: #827579;
     font-size: 12px;
+    font-weight: 600;
     line-height: 1.7;
     margin-bottom: 19px;
 }
@@ -264,6 +265,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
 .metric-note {
     color: #A09397;
     font-size: 10px;
+    font-weight: 600;
     margin-top: 4px;
 }
 
@@ -288,6 +290,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked)
 .info-card-text {
     color: #76696D;
     font-size: 12px;
+    font-weight: 600;
     line-height: 1.8;
 }
 
@@ -386,12 +389,24 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
     overflow: hidden;
 }
 
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stCaptionContainer"],
+[data-testid="stWidgetLabel"] {
+    font-weight: 600 !important;
+}
+
+[data-testid="stDataFrame"] *,
+[data-testid="stTable"] * {
+    font-weight: 600;
+}
+
 /* FOOTER */
 
 .footer {
     text-align: center;
     color: #A39498;
     font-size: 10px;
+    font-weight: 600;
     padding: 25px 0 5px 0;
 }
 
@@ -407,10 +422,13 @@ hr {
 # 5. UI HELPERS
 # =========================================================
 
-
 def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
 
     hero_html = f"""
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    </style>
+
     <div style="
         background:linear-gradient(115deg,#5E162A 0%,#761F36 65%,#91364D 100%);
         padding:30px 34px;
@@ -445,6 +463,7 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
         <div style="
             color:#F1DDE2;
             font-size:13px;
+            font-weight:600;
             max-width:680px;
             line-height:1.8;
         ">
@@ -479,7 +498,6 @@ def show_hero(title, subtitle, eyebrow="RADIAL PLATFORM"):
         height=185,
         scrolling=False
     )
-
 
 
 def show_section_title(title, description=""):
@@ -740,10 +758,10 @@ with st.sidebar:
     st.markdown(
         """
         <div class="sidebar-section">SYSTEM INFORMATION</div>
-        <div style="color:#761F36;font-size:12px;font-weight:800;">
+        <div style="color:#E8C66A;font-size:12px;font-weight:800;">
             RADIAL v1.0
         </div>
-        <div style="color:#76666B;font-size:10px;margin-top:6px;line-height:1.8;">
+        <div style="color:#F1DDE2;font-size:10px;font-weight:600;margin-top:6px;line-height:1.8;">
             Platform pencarian gambar Chest X-Ray
             <br>
             CNN · MobileNetV2 · DenseNet121
@@ -815,18 +833,24 @@ if page == "Overview":
     )
 
     how_it_works_html = """
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+    </style>
+
     <div style="
         display:grid;
         grid-template-columns:repeat(4,minmax(0,1fr));
         gap:14px;
-        font-family:Arial,sans-serif;
+        font-family:'Manrope',Arial,sans-serif;
+        font-weight:600;
         width:100%;
         box-sizing:border-box;
     ">
+
         <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
             <div style="color:#B58D40;font-size:24px;font-weight:800;">01</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Upload Image</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;font-weight:600;line-height:1.7;margin-top:7px;">
                 Unggah gambar rontgen dada sebagai gambar masukan.
             </div>
         </div>
@@ -834,7 +858,7 @@ if page == "Overview":
         <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
             <div style="color:#B58D40;font-size:24px;font-weight:800;">02</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Feature Extraction</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;font-weight:600;line-height:1.7;margin-top:7px;">
                 Model mengekstraksi fitur visual dari gambar.
             </div>
         </div>
@@ -842,7 +866,7 @@ if page == "Overview":
         <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
             <div style="color:#B58D40;font-size:24px;font-weight:800;">03</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">Similarity Comparison</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;font-weight:600;line-height:1.7;margin-top:7px;">
                 Bandingkan fitur gambar dengan embedding galeri.
             </div>
         </div>
@@ -850,10 +874,11 @@ if page == "Overview":
         <div style="height:158px;box-sizing:border-box;background:#FFFFFF;border:1px solid #EAE3E3;border-radius:16px;padding:18px;">
             <div style="color:#B58D40;font-size:24px;font-weight:800;">04</div>
             <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">View Results</div>
-            <div style="color:#76696D;font-size:11px;line-height:1.7;margin-top:7px;">
+            <div style="color:#76696D;font-size:11px;font-weight:600;line-height:1.7;margin-top:7px;">
                 Tampilkan gambar dengan kemiripan tertinggi.
             </div>
         </div>
+
     </div>
     """
 
@@ -974,7 +999,7 @@ if page == "Overview":
                         <div style="color:#761F36;font-size:14px;font-weight:800;">
                             {label}
                         </div>
-                        <div style="color:#95868A;font-size:11px;margin-bottom:12px;">
+                        <div style="color:#95868A;font-size:11px;font-weight:600;margin-bottom:12px;">
                             {count:,} gambar tersedia
                         </div>
                         """,
@@ -1082,7 +1107,7 @@ elif page == "Image Retrieval":
             <div style="color:#761F36;font-size:17px;font-weight:800;margin-bottom:4px;">
                 Upload Query Image
             </div>
-            <div style="color:#887C80;font-size:12px;margin-bottom:12px;">
+            <div style="color:#887C80;font-size:12px;font-weight:600;margin-bottom:12px;">
                 Pilih gambar Chest X-Ray untuk memulai pencarian.
             </div>
             """,
@@ -1129,7 +1154,7 @@ elif page == "Image Retrieval":
                         <div style="color:#761F36;font-size:14px;font-weight:800;margin-top:10px;">
                             Gambar berhasil diunggah
                         </div>
-                        <div style="color:#76696D;font-size:12px;margin-top:8px;line-height:1.8;">
+                        <div style="color:#76696D;font-size:12px;font-weight:600;margin-top:8px;line-height:1.8;">
                             <b>Nama file:</b> {html.escape(uploaded_file.name)}
                             <br>
                             <b>Ukuran gambar:</b> {query_image.width} × {query_image.height} px
@@ -1157,7 +1182,7 @@ elif page == "Image Retrieval":
                     <div style="font-size:13px;font-weight:700;color:#761F36;">
                         No image selected
                     </div>
-                    <div style="font-size:11px;color:#95868A;margin-top:5px;">
+                    <div style="font-size:11px;font-weight:600;color:#95868A;margin-top:5px;">
                         Preview gambar akan muncul setelah gambar dipilih.
                     </div>
                 </div>
@@ -1322,7 +1347,7 @@ elif page == "Image Retrieval":
 
                             st.markdown(
                                 f"""
-                                <div style="font-size:10px;color:#96898D;margin-top:7px;overflow-wrap:anywhere;min-height:32px;">
+                                <div style="font-size:10px;font-weight:600;color:#96898D;margin-top:7px;overflow-wrap:anywhere;min-height:32px;">
                                     {html.escape(result["Filename"])}
                                 </div>
                                 """,
@@ -1384,6 +1409,7 @@ elif page == "Image Retrieval":
             border-radius:14px;
             color:#78632B;
             font-size:11px;
+            font-weight:600;
             line-height:1.8;
         ">
             <b>Important Notice</b><br>
@@ -1398,7 +1424,6 @@ elif page == "Image Retrieval":
 
 # =========================================================
 # 12. EXPERIMENT RESULTS
-# VERSI AWAL
 # =========================================================
 
 elif page == "Experiment Results":
@@ -1657,6 +1682,7 @@ elif page == "Experiment Results":
             border-radius:14px;
             color:#78632B;
             font-size:11px;
+            font-weight:600;
             line-height:1.8;
         ">
             <b>Evaluation Note</b><br>
